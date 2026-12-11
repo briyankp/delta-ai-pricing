@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.env
+.env.local
+.env.*.local
+.marginproof-state.json
+*.tsbuildinfo
+*.log
+.DS_Store
