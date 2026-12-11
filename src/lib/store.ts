@@ -10,7 +10,9 @@ import {
 } from "./models";
 import { buildCohort, round1, round2 } from "./datasets";
 
-const STATE_FILE = path.join(process.cwd(), ".marginproof-state.json");
+const STATE_FILE = process.env.VERCEL
+  ? path.join("/tmp", ".delta-state.json")
+  : path.join(process.cwd(), ".marginproof-state.json");
 
 export interface PersistedState {
   archetypeId: ArchetypeId;

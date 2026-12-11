@@ -20,12 +20,21 @@ export function getStripe(): Stripe | null {
 }
 
 export function getAppUrl(req?: Request): string {
+  if (req) {
+    const forwardedHost = req.headers.get("x-forwarded-host");
+    const forwardedProto = req.headers.get("x-forwarded-proto") ?? "https";
+    if (forwardedHost) {
+      return `${forwardedProto}://${forwardedHost}`.replace(/\/$/, "");
+    }
+    try {
+      const url = new URL(req.url);
+      return `${url.protocol}//${url.host}`.replace(/\/$/, "");
+    } catch {
+      // Fall through to env var
+    }
+  }
   if (process.env.NEXT_PUBLIC_APP_URL) {
     return process.env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
-  }
-  if (req) {
-    const url = new URL(req.url);
-    return `${url.protocol}//${url.host}`;
   }
   return "http://localhost:3000";
 }

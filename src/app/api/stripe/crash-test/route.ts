@@ -14,6 +14,8 @@ import { appendLog, getActiveCohort, readState, writeState } from "@/lib/store";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+export const maxDuration = 60;
+
 export async function POST(req: Request) {
   const body = await req.json();
   const strategy = body.strategy as PricingStrategyConfig;
@@ -579,7 +581,9 @@ export async function POST(req: Request) {
     let latestSnaps: (StripeInvoiceSnap | null)[] = createdPersonas.map(() => null);
     if (meterIds.length > 0) {
       const requiredMeterLines = strategy.id === "hybrid_credit_grant" ? 1 : 2;
-      for (let attempt = 0; attempt < 30; attempt++) {
+      const maxAttempts = process.env.VERCEL ? 16 : 30;
+      const fallbackAttempt = process.env.VERCEL ? 10 : 18;
+      for (let attempt = 0; attempt < maxAttempts; attempt++) {
         await sleep(2000);
         latestSnaps = await Promise.all(
           createdPersonas.map((cp) => readCustomerStripeInvoice(cp))
@@ -590,7 +594,7 @@ export async function POST(req: Request) {
         const allHaveAnyUsage = latestSnaps.every(
           (snap) => snap !== null && snap.meteredLineCount >= 1
         );
-        if (allIndexed || (attempt >= 18 && allHaveAnyUsage)) {
+        if (allIndexed || (attempt >= fallbackAttempt && allHaveAnyUsage)) {
           break;
         }
       }

@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, Compass, Map } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, BookOpen, Compass, ExternalLink, Map, User } from "lucide-react";
 import DeltaLogo from "@/components/DeltaLogo";
 import VisionPage from "@/components/VisionPage";
 
@@ -402,7 +403,17 @@ export default function OverviewPage({
                   <BookOpen className="h-4 w-4" />
                   FAQ &amp; Market Proof
                 </button>
-                <span className="hidden text-[#7A869A] xl:inline">
+                <a
+                  href="https://www.linkedin.com/in/priyankboob/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 font-medium text-[#596780] transition hover:text-[#0A2540]"
+                >
+                  <User className="h-4 w-4 text-[#635BFF]" />
+                  About Me
+                  <ExternalLink className="h-3.5 w-3.5 opacity-70" />
+                </a>
+                <span className="hidden text-[#7A869A] 2xl:inline">
                   · Click the Delta logo anytime to return here.
                 </span>
               </div>
@@ -492,13 +503,22 @@ export default function OverviewPage({
             </div>
 
             <div className="mt-8 flex items-center justify-between border-t border-[#EAEEF4] pt-6">
-              <button
-                onClick={() => setSubView("summary")}
-                className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#596780] hover:text-[#0A2540]"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                Back to Overview
-              </button>
+              <div className="flex items-center gap-5">
+                <button
+                  onClick={() => setSubView("summary")}
+                  className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#596780] hover:text-[#0A2540]"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                  Back to Overview
+                </button>
+                <Link
+                  href="/checklist"
+                  className="text-[12px] text-[#B0BAC9] transition hover:text-[#635BFF]"
+                  title="Private Hackathon Checklist"
+                >
+                  · Reference
+                </Link>
+              </div>
               <button
                 onClick={onStartDemo}
                 className="inline-flex items-center gap-2 rounded-lg bg-[#635BFF] px-6 py-3 text-[15px] font-medium text-white transition hover:bg-[#5249F5]"
@@ -557,13 +577,22 @@ export default function OverviewPage({
             </dl>
 
             <div className="mt-8 flex items-center justify-between border-t border-[#EAEEF4] pt-6">
-              <button
-                onClick={() => setSubView("summary")}
-                className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#596780] hover:text-[#0A2540]"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                Back to Overview
-              </button>
+              <div className="flex items-center gap-5">
+                <button
+                  onClick={() => setSubView("summary")}
+                  className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#596780] hover:text-[#0A2540]"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                  Back to Overview
+                </button>
+                <Link
+                  href="/checklist"
+                  className="text-[12px] text-[#B0BAC9] transition hover:text-[#635BFF]"
+                  title="Private Hackathon Checklist"
+                >
+                  · Reference
+                </Link>
+              </div>
               <button
                 onClick={onStartDemo}
                 className="inline-flex items-center gap-2 rounded-lg bg-[#635BFF] px-6 py-3 text-[15px] font-medium text-white transition hover:bg-[#5249F5]"

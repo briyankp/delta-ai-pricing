@@ -3,6 +3,8 @@ import { ARCHETYPES } from "@/lib/datasets";
 import { getStripe, isStripeConfigured, US_EXPORT_ADDRESS } from "@/lib/stripe-client";
 import { appendLog, getActiveCohort, readState, writeState } from "@/lib/store";
 
+export const maxDuration = 60;
+
 export async function POST() {
   const state = readState();
   const cohort = getActiveCohort(state);

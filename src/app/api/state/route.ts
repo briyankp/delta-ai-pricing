@@ -14,6 +14,8 @@ import {
   writeState,
 } from "@/lib/store";
 
+export const maxDuration = 60;
+
 export async function GET() {
   let state = readState();
 
