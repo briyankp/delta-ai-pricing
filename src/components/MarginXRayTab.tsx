@@ -28,9 +28,9 @@ function buildOpenRouterSampleCsv(customers: CustomerRecord[], archetype: Archet
   const header =
     "customer_id,company,email,country,stripe_mrr_usd,model_fast,fast_calls,model_reasoning,reasoning_calls,llm_cost_usd";
   const fastModel =
-    archetype.id === "voice-ai" ? "gpt-4o-mini-realtime" : "gpt-4o-mini";
+    archetype.id === "voice-ai" ? "gpt-realtime-mini" : "gpt-5-mini";
   const heavyModel =
-    archetype.id === "voice-ai" ? "gpt-4o-realtime" : "openai-o3";
+    archetype.id === "voice-ai" ? "gpt-realtime" : "gpt-5-pro";
 
   const rows = customers.map((c) =>
     [
@@ -307,17 +307,32 @@ export default function MarginXRayTab({
           <div className="mt-2.5 flex items-baseline gap-2">
             <span
               className={`tabular-nums text-[32px] font-semibold tracking-[-0.03em] ${
-                stats.blendedMargin < 50 ? "text-[#DC2626]" : "text-[#0E9F6E]"
+                stats.blendedMargin < 0
+                  ? "text-[#DC2626]"
+                  : stats.blendedMargin < 50
+                    ? "text-[#D97706]"
+                    : "text-[#0E9F6E]"
               }`}
             >
+              {stats.blendedMargin > 0 ? "+" : ""}
               {stats.blendedMargin.toFixed(1)}%
             </span>
-            <span className="text-[13px] text-[#7A869A]">current baseline</span>
+            <span className="text-[13px] text-[#7A869A]">
+              {stats.blendedMargin < 0
+                ? "loss-making"
+                : stats.blendedMargin < 50
+                  ? "thin margin"
+                  : "healthy"}
+            </span>
           </div>
           <div className="mt-3.5 h-2 w-full overflow-hidden rounded-full bg-[#EDF2F7]">
             <div
               className={`h-full rounded-full ${
-                stats.blendedMargin < 50 ? "bg-[#DC2626]" : "bg-[#0E9F6E]"
+                stats.blendedMargin < 0
+                  ? "bg-[#DC2626]"
+                  : stats.blendedMargin < 50
+                    ? "bg-[#D97706]"
+                    : "bg-[#0E9F6E]"
               }`}
               style={{ width: `${Math.max(4, Math.min(100, stats.blendedMargin))}%` }}
             />

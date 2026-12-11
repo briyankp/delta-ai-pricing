@@ -19,10 +19,11 @@ import {
   Sparkles,
   Unlock,
 } from "lucide-react";
-import { CrashTestReport, CustomerRecord, PricingStrategyConfig } from "@/lib/models";
+import { ArchetypeMeta, CrashTestReport, CustomerRecord, PricingStrategyConfig } from "@/lib/models";
 import { simulateStrategy } from "@/lib/pricing-engine";
 
 interface Props {
+  archetype: ArchetypeMeta;
   strategy: PricingStrategyConfig;
   allStrategies: PricingStrategyConfig[];
   customers: CustomerRecord[];
@@ -51,6 +52,7 @@ interface Props {
 }
 
 export default function CrashTestTab({
+  archetype,
   strategy,
   allStrategies,
   customers,
@@ -155,7 +157,7 @@ export default function CrashTestTab({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="rounded-lg border border-[#E6EBF1] bg-white px-3.5 py-2 text-[13px] shadow-[0_1px_2px_rgba(10,37,64,0.04)]">
+          <div className="flex items-center gap-2 rounded-lg border border-[#E6EBF1] bg-white px-3.5 py-2 text-[13px] shadow-[0_1px_2px_rgba(10,37,64,0.04)]">
             <span className="text-[#596780]">Cohort ({cohortSize} accounts): </span>
             <span
               className={`font-semibold ${
@@ -164,19 +166,47 @@ export default function CrashTestTab({
             >
               {auditUnlocked ? "Unlocked" : "Locked"}
             </span>
+            {auditUnlocked && stripeConfigured && (
+              <a
+                href="https://dashboard.stripe.com/test/payments"
+                target="_blank"
+                rel="noreferrer"
+                className="ml-1 inline-flex items-center gap-1 border-l border-[#E6EBF1] pl-2 text-[12px] font-medium text-[#635BFF] hover:underline"
+              >
+                Stripe Dashboard <ExternalLink className="h-3 w-3" />
+              </a>
+            )}
           </div>
 
           {!auditUnlocked && (
-            <button
-              onClick={onBuyAuditPack}
-              disabled={buyingPack}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#635BFF] px-4 py-2 text-[13px] font-medium text-white shadow-[0_1px_2px_rgba(99,91,255,0.3)] transition hover:bg-[#5249F5] disabled:opacity-60"
-            >
-              <CreditCard className="h-4 w-4" />
-              {buyingPack
-                ? "Opening Stripe Checkout..."
-                : `Activate Delta (${cohortSize} users · $${cohortAuditFeeUsd.toFixed(0)}/mo)`}
-            </button>
+            <div className="group relative">
+              <button
+                onClick={onBuyAuditPack}
+                disabled={buyingPack}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#635BFF] px-4 py-2 text-[13px] font-medium text-white shadow-[0_1px_2px_rgba(99,91,255,0.3)] transition hover:bg-[#5249F5] disabled:opacity-60"
+              >
+                <CreditCard className="h-4 w-4" />
+                {buyingPack
+                  ? "Opening Stripe Checkout..."
+                  : `Activate Delta (${cohortSize} users · $${cohortAuditFeeUsd.toFixed(0)}/mo)`}
+              </button>
+              <div className="pointer-events-none invisible absolute right-0 top-full z-30 mt-2 w-80 rounded-xl bg-[#0A2540] p-3.5 text-[12px] leading-relaxed text-slate-200 opacity-0 shadow-xl transition-all group-hover:visible group-hover:opacity-100">
+                <div className="font-semibold text-white">Live Stripe Dashboard Actions:</div>
+                <ul className="mt-1.5 list-disc space-y-1 pl-4 text-slate-300">
+                  <li>
+                    Creates buyer Customer (
+                    {archetype.id === "voice-ai"
+                      ? "Maya Lin"
+                      : archetype.id === "support-agent"
+                        ? "Jordan Brooks"
+                        : "Alex Chen"}{" "}
+                    · {archetype.companyName})
+                  </li>
+                  <li>Opens live Stripe Checkout (${cohortAuditFeeUsd.toFixed(0)}/mo · card 4242)</li>
+                  <li>Webhook unlocks Test Clocks &amp; all {cohortSize} rollout rows</li>
+                </ul>
+              </div>
+            </div>
           )}
         </div>
       </div>
@@ -194,11 +224,20 @@ export default function CrashTestTab({
                 }
                 className="rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-[13px] font-medium text-[#0A2540] focus:border-[#635BFF] focus:bg-white focus:outline-none"
               >
-                {allStrategies.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
+                {allStrategies.map((s) => {
+                  const shortTag: Record<PricingStrategyConfig["id"], string> = {
+                    current_flat: "Fixed fee, no limits",
+                    prepaid_credits_topup: "Pay before use",
+                    hybrid_credit_grant: "Pay after use · 1 simple rate",
+                    dual_meter_model_aware: "Pay after use · fair by cost driver",
+                    tiered_usage_cap: "Monthly bill ceiling",
+                  };
+                  return (
+                    <option key={s.id} value={s.id}>
+                      {s.name} — {shortTag[s.id] ?? s.badge}
+                    </option>
+                  );
+                })}
               </select>
             </div>
 
@@ -229,23 +268,34 @@ export default function CrashTestTab({
             </div>
           </div>
 
-          <button
-            onClick={() => onRunCrashTest()}
-            disabled={running || !auditUnlocked}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#0A2540] px-4 py-2.5 text-[13px] font-medium text-white shadow-xs transition hover:bg-[#1A3B5C] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
-          >
-            {running ? (
-              <>
-                <Clock className="h-4 w-4 animate-spin" />
-                Running 30-Day Stripe Cycle (~35s)...
-              </>
-            ) : (
-              <>
-                <Play className="h-3.5 w-3.5" />
-                Run Stripe Pricing Test
-              </>
-            )}
-          </button>
+          <div className="group relative shrink-0">
+            <button
+              onClick={() => onRunCrashTest()}
+              disabled={running || !auditUnlocked}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#0A2540] px-4 py-2.5 text-[13px] font-medium text-white shadow-xs transition hover:bg-[#1A3B5C] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
+            >
+              {running ? (
+                <>
+                  <Clock className="h-4 w-4 animate-spin" />
+                  Running 30-Day Stripe Cycle (~45s)...
+                </>
+              ) : (
+                <>
+                  <Play className="h-3.5 w-3.5" />
+                  Run Stripe Pricing Test
+                </>
+              )}
+            </button>
+            <div className="pointer-events-none invisible absolute right-0 top-full z-30 mt-2 w-80 rounded-xl bg-[#0A2540] p-3.5 text-[12px] leading-relaxed text-slate-200 opacity-0 shadow-xl transition-all group-hover:visible group-hover:opacity-100">
+              <div className="font-semibold text-white">Fires 5 Live Stripe Products:</div>
+              <ul className="mt-1.5 list-disc space-y-1 pl-4 text-slate-300">
+                <li>Creates Stripe Product &amp; Graduated Tiered Prices</li>
+                <li>Provisions Billing Meters &amp; streams usage Meter Events</li>
+                <li>Attaches Light, Median &amp; Heavy profiles + Credit Grants to a Test Clock</li>
+                <li>Fast-forwards +32 days &amp; reads real Stripe Invoices</li>
+              </ul>
+            </div>
+          </div>
         </div>
 
         {!auditUnlocked && (
@@ -284,20 +334,47 @@ export default function CrashTestTab({
         </div>
       )}
 
-      {/* Running State */}
+      {/* Running State — Live Visual Narrator for Stage */}
       {running && (
-        <div className="rounded-xl border border-[#E6EBF1] bg-white p-6 shadow-[0_1px_2px_rgba(10,37,64,0.04)]">
-          <div className="flex items-center gap-3">
-            <div className="h-4 w-4 animate-spin rounded-full border-2 border-[#635BFF] border-t-transparent" />
-            <div>
-              <div className="text-[14px] font-semibold text-[#0A2540]">
-                Running 30-Day Stripe Billing Cycle...
-              </div>
-              <div className="text-[12px] text-[#596780]">
-                Creating Stripe Product, Meters &amp; Credit Grants → fast-forwarding Stripe Test
-                Clock +32 days → waiting for Stripe to finalize all 3 real cycle-end invoices (~35s).
+        <div className="rounded-xl border border-[#635BFF]/25 bg-white p-6 shadow-[0_1px_2px_rgba(10,37,64,0.04)]">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <div className="mt-1 h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-[#635BFF] border-t-transparent" />
+              <div>
+                <div className="text-[15px] font-semibold text-[#0A2540]">
+                  Running Live 30-Day Stripe Billing Cycle (~45s)...
+                </div>
+                <p className="mt-0.5 text-[13px] text-[#596780]">
+                  Executing live inside your Stripe Sandbox — not a spreadsheet calculation:
+                </p>
               </div>
             </div>
+            {stripeConfigured && (
+              <a
+                href="https://dashboard.stripe.com/test/billing/subscriptions/simulations"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-1.5 text-[12px] font-medium text-[#635BFF] hover:border-[#635BFF]"
+              >
+                Watch in Stripe Test Clocks <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            )}
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              "1. Product & Graduated Tiered Prices created in Stripe Catalog",
+              "2. Billing Meters & real usage Meter Events streamed",
+              "3. Light, Median & Heavy profiles + Credit Grants on Test Clock",
+              "4. Advancing +32 days & auditing real Stripe cycle-end Invoices",
+            ].map((step) => (
+              <div
+                key={step}
+                className="rounded-lg border border-[#EAEEF4] bg-[#FAFBFD] px-3.5 py-2.5 text-[12.5px] font-medium text-[#425466]"
+              >
+                {step}
+              </div>
+            ))}
           </div>
         </div>
       )}
@@ -411,27 +488,50 @@ export default function CrashTestTab({
                   </button>
                 )}
 
-                <button
-                  onClick={handleDeployClick}
-                  disabled={deploying}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-[13px] font-medium transition ${
-                    report.passed
-                      ? "bg-[#0E9F6E] text-white hover:bg-[#059669]"
-                      : "border border-[#FCA5A5] bg-white text-[#DC2626] hover:bg-red-50"
-                  }`}
-                >
-                  {report.passed ? (
-                    <>
-                      <Unlock className="h-3.5 w-3.5" />
-                      {deploying ? "Publishing..." : "Publish for New Signups"}
-                    </>
-                  ) : (
-                    <>
-                      <Lock className="h-3.5 w-3.5" />
-                      Publishing Blocked (Rule 1)
-                    </>
-                  )}
-                </button>
+                <div className="group relative">
+                  <button
+                    onClick={handleDeployClick}
+                    disabled={deploying}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-[13px] font-medium transition ${
+                      report.passed
+                        ? "bg-[#0E9F6E] text-white hover:bg-[#059669]"
+                        : "border border-[#FCA5A5] bg-white text-[#DC2626] hover:bg-red-50"
+                    }`}
+                  >
+                    {report.passed ? (
+                      <>
+                        <Unlock className="h-3.5 w-3.5" />
+                        {deploying ? "Publishing..." : "Publish for New Signups"}
+                      </>
+                    ) : (
+                      <>
+                        <Lock className="h-3.5 w-3.5" />
+                        Publishing Blocked (Margin Guard)
+                      </>
+                    )}
+                  </button>
+                  <div className="pointer-events-none invisible absolute right-0 top-full z-30 mt-2 w-80 rounded-xl bg-[#0A2540] p-3.5 text-[12px] leading-relaxed text-slate-200 opacity-0 shadow-xl transition-all group-hover:visible group-hover:opacity-100">
+                    {report.passed ? (
+                      <>
+                        <div className="font-semibold text-white">Live Stripe Publish Action:</div>
+                        <ul className="mt-1.5 list-disc space-y-1 pl-4 text-slate-300">
+                          <li>Activates verified Stripe Product &amp; Prices for new signups</li>
+                          <li>Keeps all existing customers grandfathered until renewal</li>
+                          <li>Logs verified publish event in Delta Trace</li>
+                        </ul>
+                      </>
+                    ) : (
+                      <>
+                        <div className="font-semibold text-red-300">Pre-Launch Margin Guard:</div>
+                        <p className="mt-1 text-slate-300">
+                          Server refuses to publish live (HTTP 403) because a real Stripe invoice
+                          fell below your {report.marginFloorPct}% floor. Switch strategy or adjust
+                          rates first.
+                        </p>
+                      </>
+                    )}
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -449,12 +549,22 @@ export default function CrashTestTab({
 
             {deployedPlans.length > 0 && (
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-emerald-200/80 pt-3">
-                <div className="flex items-center gap-2 text-[12px] font-medium text-[#065F46]">
+                <div className="flex flex-wrap items-center gap-2 text-[12px] font-medium text-[#065F46]">
                   <Rocket className="h-3.5 w-3.5" />
                   Live in Stripe for new signups: <strong>{deployedPlans[0].strategyName}</strong>{" "}
                   <span className="font-mono text-[11px] text-[#596780]">
                     ({deployedPlans[0].stripeProductId})
                   </span>
+                  {stripeConfigured && deployedPlans[0].stripeProductId.startsWith("prod_") && (
+                    <a
+                      href={`https://dashboard.stripe.com/test/products/${deployedPlans[0].stripeProductId}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 font-semibold text-[#635BFF] hover:underline"
+                    >
+                      View in Stripe <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
                 </div>
                 <button
                   onClick={onGoToCircuitBreaker}
@@ -513,7 +623,20 @@ export default function CrashTestTab({
 
                     <div className="mt-4 grid grid-cols-2 gap-3 rounded-lg bg-[#F7F9FC] p-4">
                       <div>
-                        <div className="text-[12px] text-[#7A869A]">Stripe Invoice</div>
+                        <div className="flex items-center gap-1.5 text-[12px] text-[#7A869A]">
+                          <span>
+                            {p.invoiceSource === "estimated"
+                              ? "Estimated Bill"
+                              : p.invoiceSource === "stripe_preview"
+                                ? "Stripe Invoice Preview"
+                                : "Stripe Invoice"}
+                          </span>
+                          {p.invoiceSource === "estimated" && (
+                            <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">
+                              indexing
+                            </span>
+                          )}
+                        </div>
                         <div className="tabular-nums mt-0.5 text-[22px] font-semibold text-[#0A2540]">
                           ${p.invoicedAmountUsd.toFixed(2)}
                         </div>
@@ -559,7 +682,10 @@ export default function CrashTestTab({
                         rel="noreferrer"
                         className="inline-flex items-center gap-1 font-medium text-[#635BFF] hover:underline"
                       >
-                        View Stripe Invoice <ExternalLink className="h-3 w-3" />
+                        {p.stripeInvoiceUrl?.includes("/customers/")
+                          ? "View in Stripe"
+                          : "View Stripe Invoice"}{" "}
+                        <ExternalLink className="h-3 w-3" />
                       </a>
                     )}
                   </div>

@@ -70,12 +70,23 @@ export async function POST(req: Request) {
       const stripe = getStripe();
       if (stripe) {
         try {
-          const [clocks, custs, prods, meters] = await Promise.all([
+          const [clocks, custs, prods, meters, grants] = await Promise.all([
             stripe.testHelpers.testClocks.list({ limit: 50 }),
             stripe.customers.list({ limit: 100 }),
             stripe.products.list({ active: true, limit: 100 }),
             stripe.billing.meters.list({ status: "active", limit: 100 }),
+            stripe.billing.creditGrants.list({ limit: 100 }),
           ]);
+          const activeGrants = grants.data.filter((g) => !g.voided_at && (!g.expires_at || g.expires_at * 1000 > Date.now()));
+          for (let i = 0; i < activeGrants.length; i += 8) {
+            await Promise.all(
+              activeGrants.slice(i, i + 8).map((g) =>
+                stripe.billing.creditGrants
+                  .voidGrant(g.id)
+                  .catch(() => stripe.billing.creditGrants.expire(g.id).catch(() => null))
+              )
+            );
+          }
           for (let i = 0; i < clocks.data.length; i += 8) {
             await Promise.all(
               clocks.data.slice(i, i + 8).map((c) => stripe.testHelpers.testClocks.del(c.id).catch(() => null))
@@ -109,14 +120,20 @@ export async function POST(req: Request) {
   } else if (action === "set_archetype") {
     const archetypeId = body.archetypeId as ArchetypeId;
     if (ARCHETYPES[archetypeId]) {
+      // Save current company's last run before switching so moving back never loses it!
+      state.lastCrashTestByArchetype = state.lastCrashTestByArchetype ?? {};
+      if (state.lastCrashTest) {
+        state.lastCrashTestByArchetype[state.archetypeId] = state.lastCrashTest;
+      }
       state.archetypeId = archetypeId;
       state.customCohort = null;
+      state.marginProofStripeCustomerId = null;
       state.marginFloorPct = ARCHETYPES[archetypeId].defaultTargetMarginPct;
       state.circuitBreaker = defaultCircuitBreakerForArchetype(
         archetypeId,
         state.marginFloorPct
       );
-      state.lastCrashTest = null;
+      state.lastCrashTest = state.lastCrashTestByArchetype[archetypeId] ?? null;
       writeState(state);
     }
   } else if (action === "set_margin_floor") {
@@ -124,10 +141,8 @@ export async function POST(req: Request) {
     const floor = Number.isFinite(raw) ? Math.min(100, Math.max(-25, raw)) : 65;
     state.marginFloorPct = floor;
     state.circuitBreaker.marginFloorPct = floor;
-    // Invalidate prior crash-test certification if margin floor changed
-    if (state.lastCrashTest && state.lastCrashTest.marginFloorPct !== floor) {
-      state.lastCrashTest = null;
-    }
+    // Keep lastCrashTest visible on Page 3 so moving back/forth never wipes prior run data (only Reset wipes it).
+    // Note: /api/stripe/deploy still strictly enforces report.marginFloorPct === state.marginFloorPct.
     writeState(state);
   } else if (action === "upload_csv") {
     const csvText = String(body.csvText ?? "");

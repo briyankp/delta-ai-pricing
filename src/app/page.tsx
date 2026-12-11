@@ -745,6 +745,7 @@ export default function DeltaApp() {
 
         {activeTab === "crash-test" && (
           <CrashTestTab
+            archetype={data.archetype}
             strategy={activeStrategy}
             allStrategies={effectiveStrategies}
             customers={data.customers}
@@ -771,6 +772,7 @@ export default function DeltaApp() {
 
         {activeTab === "circuit-breaker" && (
           <CircuitBreakerTab
+            archetype={data.archetype}
             account={data.state.circuitBreaker}
             stripeConfigured={data.stripeConfigured}
             busy={cbBusy}

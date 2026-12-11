@@ -43,8 +43,8 @@ export function getDefaultStrategies(
     archetypeId === "voice-ai"
       ? {
           blendedName: "Blended Voice Minutes",
-          fastName: "Standard Model (GPT-4o mini)",
-          heavyName: "Costly Model (GPT-4o Realtime)",
+          fastName: "Standard Voice Minutes (gpt-realtime-mini)",
+          heavyName: "Flagship Realtime Minutes (gpt-realtime)",
           unitWord: "min",
           creditGrant: baseFee,
           topUpPack: 50,
@@ -55,10 +55,10 @@ export function getDefaultStrategies(
         }
       : archetypeId === "support-agent"
       ? {
-          blendedName: "Blended Support Tasks",
-          fastName: "Standard Model (GPT-4o mini)",
-          heavyName: "Costly Model (OpenAI o3)",
-          unitWord: "task",
+          blendedName: "Blended Resolved Tickets",
+          fastName: "Standard Auto-Resolutions (GPT-5 mini)",
+          heavyName: "Complex Action Resolutions (GPT-5 Pro)",
+          unitWord: "resolution",
           creditGrant: baseFee,
           topUpPack: 50,
           volThreshold: 2200,
@@ -67,10 +67,10 @@ export function getDefaultStrategies(
           capMaxUsd: 349,
         }
       : {
-          blendedName: "Blended AI Usage",
-          fastName: "Standard Model (GPT-4o mini)",
-          heavyName: "Costly Model (OpenAI o3)",
-          unitWord: "loop",
+          blendedName: "Blended AI Runs",
+          fastName: "Standard Runs (GPT-5 mini)",
+          heavyName: "Heavy Agent Builds (GPT-5 Pro)",
+          unitWord: "run",
           creditGrant: baseFee,
           topUpPack: 20,
           volThreshold: 500,

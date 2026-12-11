@@ -189,6 +189,10 @@ export async function POST(req: Request) {
     };
 
     state.lastCrashTest = report;
+    state.lastCrashTestByArchetype = {
+      ...(state.lastCrashTestByArchetype ?? {}),
+      [state.archetypeId]: report,
+    };
     appendLog(state, {
       mode: "simulated",
       api: "testClocks.advance + invoices.list",
@@ -497,6 +501,7 @@ export async function POST(req: Request) {
     type StripeInvoiceSnap = {
       id: string;
       url: string | null;
+      source: "stripe_invoice" | "stripe_preview";
       subtotalCents: number;
       totalCents: number;
       lines: { description: string | null; amount: number | null; quantity: number | null }[];
@@ -526,6 +531,7 @@ export async function POST(req: Request) {
           url:
             finalizedCycle.hosted_invoice_url ??
             `https://dashboard.stripe.com/test/invoices/${finalizedCycle.id}`,
+          source: "stripe_invoice",
           subtotalCents: finalizedCycle.subtotal ?? 0,
           totalCents: finalizedCycle.amount_due ?? finalizedCycle.total ?? 0,
           lines: finalizedCycle.lines.data.map((l) => ({
@@ -548,6 +554,7 @@ export async function POST(req: Request) {
           url:
             latestInv?.hosted_invoice_url ??
             `https://dashboard.stripe.com/test/customers/${cp.customerId}`,
+          source: "stripe_preview",
           subtotalCents: preview.subtotal ?? 0,
           totalCents: preview.amount_due ?? preview.total ?? 0,
           lines: preview.lines.data.map((l) => ({
@@ -566,6 +573,7 @@ export async function POST(req: Request) {
         url:
           fallbackInv.hosted_invoice_url ??
           `https://dashboard.stripe.com/test/invoices/${fallbackInv.id}`,
+        source: "stripe_invoice",
         subtotalCents: fallbackInv.subtotal ?? 0,
         totalCents: fallbackInv.amount_due ?? fallbackInv.total ?? 0,
         lines: fallbackInv.lines.data.map((l) => ({
@@ -614,10 +622,12 @@ export async function POST(req: Request) {
       let stripeInvoiceUrl: string | null = `https://dashboard.stripe.com/test/customers/${cp.customerId}`;
       let lineItems: { description: string; amountUsd: number }[] = [];
       let creditAppliedUsd = expectedBill.creditAppliedUsd;
+      let invoiceSource: "stripe_invoice" | "stripe_preview" | "estimated" = "estimated";
 
       if (snap) {
         stripeInvoiceId = snap.id;
         stripeInvoiceUrl = snap.url;
+        invoiceSource = snap.source;
         const subtotalUsd = round2(snap.subtotalCents / 100);
         const totalUsd = round2(snap.totalCents / 100);
         creditAppliedUsd = round2(Math.max(0, subtotalUsd - totalUsd));
@@ -663,6 +673,7 @@ export async function POST(req: Request) {
         stripeSubscriptionId: cp.subscriptionId,
         stripeInvoiceId,
         stripeInvoiceUrl,
+        invoiceSource,
         fastUnitsSent: cp.record.fastCalls,
         reasoningUnitsSent: cp.record.reasoningCalls,
         creditGrantAppliedUsd: creditAppliedUsd,
@@ -751,6 +762,10 @@ export async function POST(req: Request) {
     };
 
     state.lastCrashTest = report;
+    state.lastCrashTestByArchetype = {
+      ...(state.lastCrashTestByArchetype ?? {}),
+      [state.archetypeId]: report,
+    };
     appendLog(state, {
       mode: "live",
       api: "testClocks + meters + creditGrants + invoices",

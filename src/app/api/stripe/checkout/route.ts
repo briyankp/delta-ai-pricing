@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { ARCHETYPES } from "@/lib/datasets";
 import {
   ensureEndUserStripeCustomer,
   ensureDeltaCustomer,
@@ -112,6 +113,7 @@ export async function POST(req: Request) {
       // End-User Automatic Spend Guardrail Credit Top-Up ($20 or $50 based on scenario)
       const endUserCustomerId = await ensureEndUserStripeCustomer(stripe, state);
       const topUpUsd = state.circuitBreaker.topUpAmountUsd ?? 20;
+      const companyName = ARCHETYPES[state.archetypeId]?.companyName ?? "VibeStack AI";
       const session = await stripe.checkout.sessions.create({
         mode: "payment",
         customer: endUserCustomerId,
@@ -122,7 +124,7 @@ export async function POST(req: Request) {
               currency: "usd",
               unit_amount: Math.round(topUpUsd * 100),
               product_data: {
-                name: `VibeStack AI — Credit Top-Up Pack ($${topUpUsd})`,
+                name: `${companyName} — Credit Top-Up Pack ($${topUpUsd})`,
                 description: `Instant $${topUpUsd} Stripe Credit Grant for ${state.circuitBreaker.company} triggered by Delta Automatic Spend Guardrail.`,
               },
             },

@@ -25,16 +25,19 @@
 
 ---
 
-## 5. 2-Minute Live Judge Demo
-1. **0:00–0:20 · Overview Page:** Give the 15-second pitch while judges scan the 6 structured rows (with **Delta Vision**, **Click-by-Click Demo Map**, and **FAQ & Market Proof** one click away) → click **Start Demo**.
-2. **0:20–0:45 · Page 1 (Margin X-Ray) & Page 2 (Pricing Strategies):**
-   - Click **Sync All Customers to Stripe** (creates 1 Product, 32 Customers, 32 active Subscriptions live in Stripe) and show `-25%` blended margin + `-$453/mo` loss from 11 power users (plus OpenAI sample CSV import).
-   - Open **Pricing Strategies**: compare all 4 Stripe-native models (`Prepaid Credits + Top-Up Packs`, `Metered Usage`, `Multi-Meter Usage`, `Hard Cap`), click `(i) User Flow` to show the plain-English end-user payment journey, drag the Target Margin Floor slider (`-25%` to `100%`) to watch the data-driven recommendation adapt, and click **Verify in Stripe Pricing Test**.
-3. **0:45–1:30 · Page 3 (Stripe Pricing Test Run — Live Card #1 + Test Clock):**
-   - Click **Activate Delta (`$20/mo`)** → pay with test card `4242...` as startup buyer **Alex Chen (VibeStack AI)** → auto-unlocks Test Runs & all 32 rollout rows.
-   - Run **Flat `$20/mo`** → red **Blocked** (`-532%` Heavy User) → click `Publish Blocked (HTTP 403)`.
-   - Switch to **Prepaid Credits + Multi-Meter Usage** → run live Stripe Test Clock (~50s) → green **Passed** across Light, Median & Heavy real Stripe Invoices → open live **Stripe Invoice ↗** → click **Publish for New Signups** (existing accounts stay grandfathered; export full 32-account Rollout CSV).
-4. **1:30–1:55 · Page 4 (Automatic Spend Guardrail — Live Card #2 + End-User Experience):**
-   - Pick any plan scenario (`Grandfathered Flat $20`, `Prepaid Top-Up $20`, `Metered $50`, or `Hard Cap $50`) and click **Trigger Heavy Usage Spike** on end-user **Devon Brooks (Northstar Labs)**.
-   - In-app **Top-Up Required** dialog pops open → pay via live Stripe Checkout (`4242...`) → **Top-Up Successful** screen appears → click **Verify Credit Grant on Northstar Labs in Stripe ↗** showing the real Stripe Credit Grant + restored Active status.
-5. **1:55–2:00 · Vision Close:** Click **Vision** in the top bar to show the **19 AI Pricing Strategies** map and close on *"From one recommendation to a pricing co-pilot that runs all year."*
+## 5. 2-Minute Live Judge Demo (Tightened Stage Script)
+**One-Sentence Hook:** *"Delta won't let an AI startup launch a price that loses money on its heaviest users — and it proves it with real Stripe invoices."*
+
+**10 Mins Before Stage (Pre-Stage Setup):** Click **Sync All Customers to Stripe**, complete **Activate Delta (`$20/mo`)** with card `4242`, run **Flat `$20/mo`** so the red **Blocked** screen is loaded, and keep Tab 2 open on an earlier passing Stripe Invoice as backup.
+
+1. **0:00–0:15 · Overview:** Deliver the one-sentence hook (plain English — save `HTTP 403` for technical Q&A).
+2. **0:15–0:35 · Margin X-Ray & Pricing Strategies:** Show 11 heavy power users dragging blended margin negative (`-25%`), then show 4 Stripe-native models side-by-side with the recommended strategy.
+3. **0:35–0:50 · Pre-Loaded Flat Block (Page 3):** Show Flat `$20/mo` failing on the heavy user's real Stripe invoice → click Publish → blocked.
+4. **0:50–1:35 · Live Multi-Meter Test Clock (Page 3):** Switch to **Prepaid Credits + Multi-Meter Usage** → click **Run Stripe Pricing Test**. Narrate calmly while Stripe provisions real Products, Meters, Credit Grants, and advances the Test Clock `+32 days` (~45s). When **Passed**, open the real **Stripe Invoice ↗** and click **Publish for New Signups** (existing users stay grandfathered). *(If Test Clock runs past 1:30 on venue Wi-Fi, flip to Backup Stripe Tab so you never skip step 5!)*
+5. **1:35–1:55 · Live Card `4242` Spend Guardrail (Page 4):** Trigger heavy usage spike on end-user **Devon Brooks (Northstar Labs)** → pay live with card `4242` → click **Verify Credit Grant ↗** showing real Stripe Credit Grant + restored Active status (zero prompts or API keys).
+6. **1:55–2:00 · Vision Close:** Mention **Delta Vision** (4 models live today, expanding to all 19 AI pricing strategies).
+
+## 6. Market Benchmarks & Sources
+- **Bessemer Venture Partners (*State of the Cloud 2024/2025*):** AI-native gross margins average ~50–60% (40–55% early-stage) vs. 75–85% in traditional SaaS.
+- **ICONIQ Growth (*State of AI 2024/2025*):** Documents persistent inference COGS margin compression on flat plans.
+- **Stripe (*Pricing AI Products Guide & Forbes AI 50 Blog*):** 56% of AI leaders use hybrid pricing, 2 of 3 Forbes AI 50 use usage-based pricing, and 78% run on Stripe.

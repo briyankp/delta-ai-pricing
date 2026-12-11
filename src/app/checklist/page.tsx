@@ -119,6 +119,10 @@ const TECH_DEFENSE = [
     a: "Supports both signed Stripe Webhooks (/api/stripe/webhook verifying stripe-signature) AND Checkout session verification (/api/stripe/verify-session + /api/state auto-sync) via one shared idempotent helper (fulfill-checkout.ts) so Credit Grants can never double-fire.",
   },
   {
+    q: "Why 3 Profiles on the Test Clock (and Not All 32 or 10,000)?",
+    a: "Stripe's Test Clocks API has a hard limit of 3 customers per clock. Delta sorts the cohort by AI cost and picks the exact 3 boundary percentiles — p15 (Light), p50 (Median), and #1 heaviest account (p99) — to prove Base + Credit Grants, Tier 1 exhaustion, and Tier 2 graduated volume discounts inside Stripe's billing engine in one advance. Once verified on real future invoices, Delta projects that verified formula across every account in the Rollout Report.",
+  },
+  {
     q: "Server-Side Rules (Not Just UI)",
     a: "Rule 1 enforces HTTP 403 directly on the backend in /api/stripe/deploy if the latest Test Clock failed floor. Rule 2 ingests only { customer_id, ai_cost_usd } (zero prompts or LLM API keys) and issues real stripe.billing.creditGrants.create on Devon Brooks (Northstar Labs).",
   },
@@ -318,6 +322,62 @@ export default function HackathonChecklistPage() {
                 <p className="mt-2 text-[14px] leading-relaxed text-[#425466]">{item.a}</p>
               </div>
             ))}
+          </div>
+        </section>
+        {/* Tightened 2-Minute Live Stage Script & Sources */}
+        <section className="space-y-4">
+          <div>
+            <h2 className="text-[22px] font-semibold text-[#0A2540]">
+              5. Tightened 2-Minute Stage Script, Pre-Stage Setup &amp; Sources
+            </h2>
+            <p className="mt-1 text-[14px] text-[#596780]">
+              One-sentence hook:{" "}
+              <strong className="text-[#0A2540]">
+                &ldquo;Delta won&apos;t let an AI startup launch a price that loses money on its
+                heaviest users — and it proves it with real Stripe invoices.&rdquo;
+              </strong>
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div className="rounded-xl border border-[#E6EBF1] bg-white p-6 space-y-3">
+              <div className="font-mono text-[12px] font-semibold uppercase tracking-wide text-[#635BFF]">
+                10 Minutes Before Going on Stage (Do NOT click Reset after this)
+              </div>
+              <ul className="list-disc space-y-2 pl-5 text-[14px] leading-relaxed text-[#425466]">
+                <li>Laptop on charger, notifications off, Chrome zoom at 110–125%.</li>
+                <li>Click <strong>Sync All Customers to Stripe</strong> on Page 1.</li>
+                <li>Click <strong>Activate Delta ($20/mo)</strong> and pay once with card <span className="font-mono">4242</span> (Test Runs unlocked).</li>
+                <li>Run <strong>Flat $20/mo</strong> so the red <strong>Blocked</strong> screen is already loaded. Refresh once to confirm it stays visible.</li>
+                <li>Keep <strong>Tab 2</strong> open on Stripe Dashboard showing an earlier passing Multi-Meter Invoice (backup if venue Wi-Fi lags).</li>
+                <li>Avoid demoing Hard Cap on Page 3 — always demo <strong>Flat $20/mo (Blocked)</strong> + <strong>Multi-Meter Usage (Passed)</strong> (100% pure Stripe billing math).</li>
+              </ul>
+            </div>
+
+            <div className="rounded-xl border border-[#E6EBF1] bg-white p-6 space-y-3">
+              <div className="font-mono text-[12px] font-semibold uppercase tracking-wide text-[#0E9F6E]">
+                Live 2-Minute Stage Flow (Plain English — Save HTTP 403 for Q&amp;A)
+              </div>
+              <ol className="list-decimal space-y-2 pl-5 text-[14px] leading-relaxed text-[#425466]">
+                <li><strong>0:00–0:15 · Overview:</strong> &ldquo;AI startups price like SaaS: $20/mo unlimited. In AI, one heavy user burns more in model costs than ten normal users pay. Delta finds them in your Stripe data and won&apos;t let you launch a plan that loses money on them.&rdquo;</li>
+                <li><strong>0:15–0:35 · Margin X-Ray → Pricing Strategies:</strong> Show 11 heavy users dragging margin negative → click Pricing Strategies showing 4 Stripe-native models and the recommended plan.</li>
+                <li><strong>0:35–0:50 · Pre-loaded Flat Block (Page 3):</strong> Show heavy user losing money on real Stripe invoice → click Publish → blocked.</li>
+                <li><strong>0:50–1:35 · Live Multi-Meter Test Clock:</strong> Switch to Multi-Meter Usage → click <strong>Run Stripe Pricing Test</strong>. Narrate calmly for ~45s (real Products, Meters, Credit Grants, +32d Test Clock; Delta metered per active customer, $20/mo min). Turns green → open Stripe Invoice ↗ → click <strong>Publish for New Signups</strong> (existing users grandfathered).</li>
+                <li><strong>1:35–1:55 · Live 4242 Guardrail (Page 4 — NEVER skip!):</strong> Spike Devon Brooks → pay live with <span className="font-mono">4242</span> → click <strong>Verify Credit Grant ↗</strong> → access restored (zero prompts or API keys).</li>
+                <li><strong>1:55–2:00 · Vision Close:</strong> &ldquo;4 models live today, expanding to all 19 AI pricing strategies — a pricing co-pilot instead of setting prices once by gut.&rdquo;</li>
+              </ol>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-[#E6EBF1] bg-white p-5">
+            <div className="text-[13px] font-semibold uppercase tracking-wide text-[#596780]">
+              Verified Industry Sources (Safe to Cite Together on Stage &amp; Q&amp;A)
+            </div>
+            <div className="mt-2.5 grid grid-cols-1 gap-2 text-[13.5px] text-[#425466] md:grid-cols-3">
+              <div><strong className="text-[#0A2540]">Bessemer Venture Partners:</strong> <em>State of the Cloud (2024/2025)</em> — AI-native gross margins ~50–60% (early teams 40–55%) vs. 75–85% traditional SaaS.</div>
+              <div><strong className="text-[#0A2540]">ICONIQ Growth:</strong> <em>State of AI (2024/2025)</em> — documents persistent LLM COGS margin compression vs. classic SaaS.</div>
+              <div><strong className="text-[#0A2540]">Stripe Official Data:</strong> <em>Pricing AI Products Guide &amp; Forbes AI 50 Blog</em> — 56% hybrid, 2 of 3 usage-based, 78% of Forbes AI 50 on Stripe.</div>
+            </div>
           </div>
         </section>
       </main>

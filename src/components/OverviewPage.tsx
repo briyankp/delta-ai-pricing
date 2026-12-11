@@ -32,51 +32,60 @@ const DEMO_MAP_ROWS = [
   {
     step: "Page 1 → Import / Download Sample CSV",
     touchesStripe: "No (Local)",
-    products: "Joins CSV AI costs (customer_id + ai_cost_usd) against Stripe revenue",
+    products:
+      "Downloads/imports OpenAI-format AI cost CSV (customer_id, model such as gpt-5-mini / gpt-5-pro, ai_cost_usd) joined against Stripe revenue",
     dashboard: "No Stripe objects changed",
   },
   {
     step: "Page 2 (Pricing Strategies) → Margin Floor & Sliders",
     touchesStripe: "No (Simulator)",
-    products: "Fast real-time simulator in browser — avoids polluting Stripe while experimenting",
+    products:
+      "Fast real-time browser simulator comparing 4 Stripe-native models, churn risk, end-user payment journeys (i), and custom sliders — zero Stripe clutter while experimenting",
     dashboard: "No Stripe objects changed",
   },
   {
-    step: "Page 3A (Pricing Test Run) → Activate Delta Plan ($20/mo min) · Card 4242",
+    step: "Page 3A (Pricing Test Run) → Activate Delta ($20/mo min) · Card 4242",
     touchesStripe: "Yes (Live)",
     products:
-      "Stripe Checkout + Webhook verification: creates startup buyer Customer (Alex Chen) and bills $0.10/active customer/mo ($20/mo min up to 200 customers) to unlock Test Runs, rollout CSV, 1-click deploy & 24/7 Spend Guardrails",
+      "Stripe Checkout + Webhook verification: creates startup buyer Customer (Alex Chen · VibeStack AI) and bills $0.10/active customer/mo ($20/mo min up to 200 customers) to unlock Test Runs, rollout CSV, 1-click publish & 24/7 Spend Guardrails",
     dashboard: "Transactions → Succeeded ($20.00) · Customers (Alex Chen)",
   },
   {
-    step: "Page 3B → Run Stripe Pricing Test (~50s)",
+    step: "Page 3B → Run Stripe Pricing Test (~45–50s)",
     touchesStripe: "Yes (Live — Core)",
     products:
-      "5 Stripe products together: Billing Meters (Customers Audited, Standard Model, Costly Model + live Meter Events), Tiered Prices, Stripe Test Clock (+32d), Credit Grants ($20/profile), and 3 real cycle-end Invoices",
+      "5 Stripe products together: Billing Meters (Customers Audited, Standard Model, Costly Model + live Meter Events), Graduated Tiered Prices, Stripe Test Clock (+32d), Credit Grants ($20/profile), and 3 real cycle-end Invoices",
     dashboard:
       "1-click links on Page 3 → Product catalog · Billing → Meters · Subscriptions → Simulations (Test Clocks) · Hosted Stripe Invoices",
   },
   {
     step: "Page 3C → Publish for New Signups",
-    touchesStripe: "Yes (Rule 1 Gate)",
+    touchesStripe: "Yes (Margin Guard)",
     products:
-      "Pre-Launch Margin Threshold (HTTP 403 blocked if any profile fails; HTTP 200 publishes verified Stripe Product for new signups while keeping existing 32 accounts grandfathered)",
+      "Pre-Launch Margin Guard: backend refuses publishing (HTTP 403) if any profile's real Stripe invoice falls below the CFO's floor; otherwise publishes verified Stripe Product for new signups while existing accounts stay grandfathered (+ Export Rollout CSV)",
     dashboard: "Delta Trace log (pre_launch_threshold.published / .blocked)",
   },
   {
     step: "Page 4 (Spend Guardrail) → Trigger Heavy Usage Spike",
     touchesStripe: "Yes (Live)",
     products:
-      "Rule 2 + Stripe Checkout: detects margin below floor on end-user Devon Brooks (Northstar Labs), flips to Top-Up Required, and generates a live $20 or $50 Stripe Checkout link",
+      "Automatic Spend Guardrail + Stripe Checkout: detects live margin drop across any of the 4 plan scenarios on end-user Devon Brooks (Northstar Labs), opens the in-app Top-Up Required dialog, and creates a live $20 or $50 Stripe Checkout session",
     dashboard: "Delta Trace log (spend_guardrail → checkout.sessions.create)",
   },
   {
     step: "Page 4 → Pay Top-Up via Stripe Checkout · Card 4242",
     touchesStripe: "Yes (Live)",
     products:
-      "Stripe Checkout + Stripe Billing Credit Grants: end-user Devon Brooks (Northstar Labs) pays $20/$50 → webhook issues a real Stripe Credit Grant on their account → auto-restores Active status",
+      "Stripe Checkout + Webhook + Stripe Credit Grants: end-user Devon Brooks (Northstar Labs) pays $20/$50 → webhook issues a real Stripe Credit Grant on their account → shows Top-Up Successful screen & auto-restores Active status",
     dashboard:
       "1-click link on Page 4 → Customers (Devon Brooks · Northstar Labs → Credit grants) · Transactions → Succeeded",
+  },
+  {
+    step: "Top Header → Reset (1-Click Cleanup)",
+    touchesStripe: "Yes (Safe Cleanup)",
+    products:
+      "Safely deletes Test Clocks & Customers, archives Active Products, and deactivates Active Billing Meters in batches of 8 (never triggers Stripe's lock-out Delete Test Data modal)",
+    dashboard: "Customers (0) · Active Subscriptions (0) · Active Products (0) · Active Meters (0) · Test Clocks (0)",
   },
 ];
 
@@ -92,6 +101,10 @@ const FAQ_ITEMS = [
   {
     q: "What unlocks when a founder activates Delta ($0.10/active customer/mo, $20/mo min)?",
     a: "Diagnosing margins and simulating strategies are completely free. Activating Delta unlocks four things spreadsheets cannot deliver: (1) real Stripe Test-Clock invoice verification proving exact graduated-tier, rounding, and Credit Grant math before launch, (2) the full account-by-account rollout & grandfathering CSV, (3) 1-click live Stripe provisioning (Products, Meters, Prices, Credit Grants) saving 1–2 engineering weeks, and (4) 24/7 Automatic Spend Guardrails protecting production margins every day.",
+  },
+  {
+    q: "Why does the Stripe Pricing Test Run verify 3 user profiles instead of all customers?",
+    a: "Stripe's Test Clocks API has a hard limit of 3 customers per Test Clock. Instead of picking randomly, Delta deterministically sorts your cohort by AI cost and selects the 3 statistical boundary profiles — 15th percentile (Light), 50th percentile (Median), and #1 heaviest account (p99) — to verify Base + Credit Grants, Tier 1 exhaustion, and Tier 2 volume discounts inside Stripe's own billing engine in one clock advance. Once Stripe proves the billing math on real future invoices, Delta projects that verified pricing across every account in your Rollout Report so you know who sees zero bill change vs. who stays grandfathered until renewal.",
   },
   {
     q: "Won't changing pricing overnight cause backlash from existing customers?",
@@ -202,8 +215,8 @@ export default function OverviewPage({
               </p>
               <p className="mt-1.5 text-[16px] leading-[1.65] text-[#596780]">
                 Delta sits on top of Stripe Billing to guard per-customer margins, recommend the
-                best pricing, verify real invoices, and show the end-user checkout experience —
-                metered per active customer, and driving adoption across{" "}
+                best pricing strategy, verify real invoices before launch, and publish new prices
+                in one click. Metered per active customer, while driving adoption across{" "}
                 <em className="italic text-[#425466]">
                   Stripe Subscriptions, Billing Meters, Credit Grants, Test Clocks &amp; Checkout
                 </em>
@@ -228,10 +241,10 @@ export default function OverviewPage({
               <div className="grid grid-cols-1 gap-2 py-5 sm:grid-cols-12 sm:gap-8">
                 <dt className="text-[16px] font-semibold text-[#0A2540] sm:col-span-2">Problem</dt>
                 <dd className="text-[16px] leading-[1.65] text-[#425466] sm:col-span-10">
-                  In traditional SaaS, your most active users are your most profitable accounts. In
-                  AI, power users burn 5–10&times; their subscription in LLM token costs on flat
-                  plans — and founders have no way to verify new Stripe pricing math before launch
-                  or stop sudden cost spikes mid-month.
+                  In traditional SaaS, your best users are your most profitable accounts. In AI,
+                  your most active users are your most expensive ones — one heavy user can burn
+                  5–10&times; their flat subscription in AI model costs, and founders have no way
+                  to prove new Stripe pricing before launch or stop mid-month cost spikes.
                 </dd>
               </div>
 
@@ -270,23 +283,22 @@ export default function OverviewPage({
                   <div className="space-y-2 border-l-2 border-[#635BFF]/30 pl-4 text-[16px]">
                     <div>
                       <strong className="font-semibold text-[#0A2540]">
-                        Rule 1 — Pre-Launch Margin Threshold:
+                        Pre-Launch Margin Guard:
                       </strong>{" "}
-                      Runs the live Stripe Test Clock so the founder sees real invoices, then
-                      deterministically blocks accidentally publishing a plan live (
-                      <span className="font-mono text-[14px]">HTTP 403</span>) if any user
-                      profile falls below the CFO&apos;s own margin floor — until pricing is
-                      adjusted or the CFO intentionally lowers the floor.
+                      Runs a live Stripe Test Clock so the founder sees real invoices — and
+                      won&apos;t let you accidentally publish a plan live if any user profile loses
+                      money below your margin floor (until you adjust the rates or intentionally
+                      lower your floor).
                     </div>
                     <div>
                       <strong className="font-semibold text-[#0A2540]">
-                        Rule 2 — Automatic Spend Guardrail:
+                        Automatic Spend Guardrail:
                       </strong>{" "}
-                      Sets any end-user account that dips below the margin floor to{" "}
-                      <strong className="font-medium text-[#0A2540]">Top-Up Required</strong>,
-                      shows an in-app payment prompt with an instant Stripe Checkout link ($20 or
-                      $50 depending on plan), and automatically issues a Stripe Credit Grant via
-                      webhook to restore full access.
+                      If an end-user&apos;s usage spikes mid-month and dips below your margin floor,
+                      Delta pauses heavy usage as{" "}
+                      <strong className="font-medium text-[#0A2540]">Top-Up Required</strong>, opens
+                      an instant Stripe Checkout top-up ($20 or $50 depending on plan), and
+                      automatically adds a Stripe Credit Grant via webhook to restore full access.
                     </div>
                   </div>
                   <p className="text-[14px] text-[#7A869A]">
@@ -349,9 +361,9 @@ export default function OverviewPage({
                       Founder activates Delta metered by active customer count ($0.10/customer,
                       $20/mo min via live Stripe Checkout, card{" "}
                       <span className="font-mono text-[14px]">4242</span>) to run a real Stripe
-                      Test Clock — blocking a loss-making flat plan from publishing (
-                      <span className="font-mono text-[14px]">HTTP 403</span>), verifying real
-                      cycle-end Invoices, and unlocking the full account-by-account rollout CSV.
+                      Test Clock — refusing to publish a loss-making flat plan, verifying real
+                      cycle-end Invoices for the recommended plan, and unlocking the full
+                      account-by-account rollout CSV.
                     </li>
                     <li>
                       <strong className="font-medium text-[#0A2540]">

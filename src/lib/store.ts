@@ -36,6 +36,7 @@ export interface PersistedState {
     marginFloorPct: number;
   }[];
   lastCrashTest: CrashTestReport | null;
+  lastCrashTestByArchetype?: Partial<Record<ArchetypeId, CrashTestReport | null>>;
   circuitBreaker: CircuitBreakerAccount;
   activityLogs: StripeActivityLog[];
 }
@@ -87,9 +88,11 @@ export function defaultCircuitBreakerForArchetype(
   };
   const p = presets[archetypeId] ?? presets["ai-app-builder"];
 
-  // Smart scenario-specific base & top-up denominations matching Page 2!
+  // Smart scenario-specific base & top-up denominations matching Page 2 exactly!
   const isHardCap = scenarioId === "hard_cap";
-  const planRev = isHardCap ? Math.max(50, Math.round(p.rev * 2.5)) : p.rev;
+  const hardCapBase =
+    archetypeId === "voice-ai" ? 149 : archetypeId === "support-agent" ? 199 : 50;
+  const planRev = isHardCap ? hardCapBase : p.rev;
   const startCogs = isHardCap ? round2(planRev * 0.24) : p.cogs;
   const topUpAmountUsd =
     scenarioId === "grandfathered_flat" || scenarioId === "prepaid_topup"

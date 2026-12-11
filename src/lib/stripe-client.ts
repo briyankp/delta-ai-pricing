@@ -86,9 +86,25 @@ export async function ensureDeltaCustomer(
     }
   }
 
+  const buyerByArchetype = {
+    "ai-app-builder": {
+      name: "Alex Chen (VibeStack AI Inc.)",
+      email: "cfo@vibestack-ai.io",
+    },
+    "voice-ai": {
+      name: "Maya Lin (VoxPulse AI Inc.)",
+      email: "cfo@voxpulse-ai.io",
+    },
+    "support-agent": {
+      name: "Jordan Brooks (ResolveOS Inc.)",
+      email: "cfo@resolveos.io",
+    },
+  } as const;
+  const buyer = buyerByArchetype[state.archetypeId] ?? buyerByArchetype["ai-app-builder"];
+
   const created = await stripe.customers.create({
-    name: "Alex Chen (VibeStack AI Inc.)",
-    email: "cfo@vibestack-ai.io",
+    name: buyer.name,
+    email: buyer.email,
     description: "Delta — Startup Account (US Export)",
     address: US_EXPORT_ADDRESS,
     metadata: {

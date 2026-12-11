@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import { ARCHETYPES } from "./datasets";
 import {
   applyCircuitBreakerTopUp,
   applyCohortAuditUnlock,
@@ -23,12 +24,13 @@ export async function fulfillCheckoutSession(
     const topUpUsd = Number(session.metadata?.topup_usd ?? 50);
     let creditGrantId = `cg_live_${session.id.slice(-8)}`;
 
-    // Issue a real Stripe Billing Credit Grant for the $50 top-up balance
+    // Issue a real Stripe Billing Credit Grant matching the active startup company
+    const companyName = ARCHETYPES[state.archetypeId]?.companyName ?? "VibeStack AI";
     if (customerId && !state.processedCheckoutSessions.includes(session.id)) {
       try {
         const grant = await stripe.billing.creditGrants.create({
           customer: customerId,
-          name: `VibeStack AI — Credit Top-Up Grant ($${topUpUsd})`,
+          name: `${companyName} — Credit Top-Up Grant ($${topUpUsd})`,
           category: "paid",
           applicability_config: { scope: { price_type: "metered" } },
           amount: {

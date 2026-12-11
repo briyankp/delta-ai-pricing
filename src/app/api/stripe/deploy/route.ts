@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { ARCHETYPES } from "@/lib/datasets";
+import { getStripe, isStripeConfigured } from "@/lib/stripe-client";
 import { appendLog, readState, writeState } from "@/lib/store";
 
 export async function POST() {
@@ -26,6 +28,30 @@ export async function POST() {
       },
       { status: 403 }
     );
+  }
+
+  // Live Stripe Catalog promotion: stamp the verified Product in Stripe Dashboard as Published for New Signups
+  const stripe = getStripe();
+  const companyName = ARCHETYPES[state.archetypeId]?.companyName ?? "VibeStack AI";
+  if (
+    stripe &&
+    isStripeConfigured() &&
+    report.stripeArtifacts.productId.startsWith("prod_")
+  ) {
+    try {
+      await stripe.products.update(report.stripeArtifacts.productId, {
+        name: `[LIVE] ${companyName} — ${report.strategyName}`,
+        metadata: {
+          delta_status: "published_for_new_signups",
+          verified_margin_floor: `${report.marginFloorPct}%`,
+          verified_test_clock: report.stripeArtifacts.testClockId,
+          existing_customers: "grandfathered",
+          published_at: new Date().toISOString(),
+        },
+      });
+    } catch {
+      // Non-fatal if product was archived/deleted in sandbox
+    }
   }
 
   const deployed = {

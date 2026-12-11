@@ -180,6 +180,7 @@ export interface CrashTestPersonaResult {
   stripeSubscriptionId: string;
   stripeInvoiceId: string;
   stripeInvoiceUrl: string | null;
+  invoiceSource?: "stripe_invoice" | "stripe_preview" | "estimated";
   fastUnitsSent: number;
   reasoningUnitsSent: number;
   creditGrantAppliedUsd: number;

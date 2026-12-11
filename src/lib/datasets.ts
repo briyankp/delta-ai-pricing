@@ -6,8 +6,8 @@ export const ARCHETYPES: Record<ArchetypeId, ArchetypeMeta> = {
     companyName: "VibeStack AI",
     tagline: "Full-stack AI App Builder (Emergent / Lovable / Bolt archetype)",
     realWorldRef: "Inspired by Emergent ($100M ARR in 8 mos — Stripe Make it Count Slide 09) & Lovable",
-    unitFastLabel: "Standard Model (GPT-4o mini)",
-    unitReasoningLabel: "Costly Model (OpenAI o3)",
+    unitFastLabel: "Standard Runs (GPT-5 mini)",
+    unitReasoningLabel: "Heavy Agent Builds (GPT-5 Pro)",
     currentPlanLabel: "Flat Pro $20/mo",
     currentFlatFeeUsd: 20,
     defaultTargetMarginPct: 65,
@@ -18,8 +18,8 @@ export const ARCHETYPES: Record<ArchetypeId, ArchetypeMeta> = {
     companyName: "VoxPulse AI",
     tagline: "Autonomous Voice AI Receptionist & Sales Platform (Retell / Vapi archetype)",
     realWorldRef: "Inspired by Retell AI & B2B Voice Agent platforms selling to US clinics & SMBs",
-    unitFastLabel: "Standard Model (GPT-4o mini)",
-    unitReasoningLabel: "Costly Model (GPT-4o Realtime)",
+    unitFastLabel: "Standard Voice Minutes (gpt-realtime-mini)",
+    unitReasoningLabel: "Flagship Realtime Minutes (gpt-realtime)",
     currentPlanLabel: "Flat Unlimited SMB $99/mo",
     currentFlatFeeUsd: 99,
     defaultTargetMarginPct: 65,
@@ -30,8 +30,8 @@ export const ARCHETYPES: Record<ArchetypeId, ArchetypeMeta> = {
     companyName: "ResolveOS",
     tagline: "Autonomous AI Support Resolution Agent (Intercom Fin / Sierra archetype)",
     realWorldRef: "Inspired by Intercom Fin ($0.99/resolution) transitioning from flat seat pricing",
-    unitFastLabel: "Standard Model (GPT-4o mini)",
-    unitReasoningLabel: "Costly Model (OpenAI o3)",
+    unitFastLabel: "Standard Auto-Resolutions (GPT-5 mini)",
+    unitReasoningLabel: "Complex Action Resolutions (GPT-5 Pro)",
     currentPlanLabel: "Flat Seat Bundle $149/mo",
     currentFlatFeeUsd: 149,
     defaultTargetMarginPct: 70,
@@ -139,10 +139,10 @@ export function buildCohort(archetypeId: ArchetypeId): CustomerRecord[] {
   // Real-world unit COGS per archetype (LLM tokens + auxiliary compute/telephony)
   const costs =
     archetypeId === "ai-app-builder"
-      ? { fast: 0.022, reasoning: 0.31, compute: 0.018, model: "OpenAI o3 + GPT-4o mini" }
+      ? { fast: 0.022, reasoning: 0.31, compute: 0.018, model: "GPT-5 Pro + GPT-5 mini" }
       : archetypeId === "voice-ai"
-      ? { fast: 0.038, reasoning: 0.165, compute: 0.014, model: "GPT-4o Realtime + GPT-4o mini" }
-      : { fast: 0.016, reasoning: 0.24, compute: 0.008, model: "OpenAI o3 + GPT-4o mini" };
+      ? { fast: 0.038, reasoning: 0.165, compute: 0.014, model: "gpt-realtime + gpt-realtime-mini" }
+      : { fast: 0.016, reasoning: 0.24, compute: 0.008, model: "GPT-5 Pro + GPT-5 mini" };
 
   return seeds.map((row, idx) => {
     const rev = meta.currentFlatFeeUsd;

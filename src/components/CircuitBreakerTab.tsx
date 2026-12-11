@@ -16,12 +16,14 @@ import {
   Zap,
 } from "lucide-react";
 import {
+  ArchetypeMeta,
   CircuitBreakerAccount,
   GuardrailPolicy,
   GuardrailScenarioId,
 } from "@/lib/models";
 
 interface Props {
+  archetype: ArchetypeMeta;
   account: CircuitBreakerAccount;
   stripeConfigured: boolean;
   busy: boolean;
@@ -33,7 +35,7 @@ interface Props {
   onPayTopUpLive: () => Promise<void>;
 }
 
-const GUARDRAIL_SCENARIOS: {
+function buildGuardrailScenarios(archetype: ArchetypeMeta): {
   id: GuardrailScenarioId;
   title: string;
   tag: string;
@@ -42,58 +44,65 @@ const GUARDRAIL_SCENARIOS: {
   modalTitle: string;
   modalBody: string;
   modalCta: (amt: number) => string;
-}[] = [
-  {
-    id: "grandfathered_flat",
-    title: "Grandfathered Flat ($20/mo)",
-    tag: "Existing flat-plan user",
-    topUpLabel: "$20 top-up",
-    userExperience:
-      "Existing flat-plan user spikes AI usage mid-month → guardrail prevents a heavy margin loss and prompts a familiar $20 top-up on Stripe Checkout.",
-    modalTitle: "You've reached this month's included AI usage",
-    modalBody:
-      "Add a $20 credit pack to keep running heavy AI builds immediately with zero interruption.",
-    modalCta: (amt) => `Pay $${amt} for Continued Usage`,
-  },
-  {
-    id: "prepaid_topup",
-    title: "Prepaid Credits + Top-Up",
-    tag: "Pay before use",
-    topUpLabel: "$20 credit pack",
-    userExperience:
-      "User finishes their $20 prepaid credit balance mid-month → usage pauses and Stripe Checkout opens to buy the next $20 credit pack.",
-    modalTitle: "Your prepaid AI credits are depleted",
-    modalBody:
-      "Buy your next $20 prepaid credit pack via Stripe Checkout to continue building right where you left off.",
-    modalCta: (amt) => `Buy $${amt} Credit Pack`,
-  },
-  {
-    id: "metered_runaway",
-    title: "Metered / Multi-Meter",
-    tag: "Runaway loop protection",
-    topUpLabel: "$50 security deposit",
-    userExperience:
-      "Abnormal Day-4 AI loop detected before Day-30 billing → guardrail requires an upfront $50 Credit Grant deposit to prevent Day-30 card-decline losses.",
-    modalTitle: "Unusual AI usage spike detected",
-    modalBody:
-      "To keep your heavy agent runs going safely before Day-30 billing, add a $50 prepaid credit deposit to your account.",
-    modalCta: (amt) => `Add $${amt} Credit Deposit`,
-  },
-  {
-    id: "hard_cap",
-    title: "Hard Cap ($50 / $100 Max)",
-    tag: "Monthly bill ceiling",
-    topUpLabel: "$50 cap extension",
-    userExperience:
-      "Heavy token burn approaches the $100 monthly ceiling → guardrail holds margin until the user explicitly approves a $50 cap extension pack.",
-    modalTitle: "You've reached your monthly spend cap",
-    modalBody:
-      "Approve a $50 cap extension pack via Stripe Checkout to continue running costly AI builds this month.",
-    modalCta: (amt) => `Pay $${amt} to Extend Cap`,
-  },
-];
+}[] {
+  const baseFee = archetype.currentFlatFeeUsd;
+  const stdTopUp = archetype.id === "ai-app-builder" ? 20 : 50;
+  const capBase = archetype.id === "voice-ai" ? 149 : archetype.id === "support-agent" ? 199 : 50;
+  const capMax = archetype.id === "voice-ai" ? 249 : archetype.id === "support-agent" ? 349 : 100;
+  const workNoun =
+    archetype.id === "voice-ai"
+      ? "voice AI calls"
+      : archetype.id === "support-agent"
+        ? "AI ticket resolutions"
+        : "heavy AI builds";
+
+  return [
+    {
+      id: "grandfathered_flat",
+      title: `Grandfathered Flat ($${baseFee}/mo)`,
+      tag: "Existing flat-plan user",
+      topUpLabel: `$${stdTopUp} top-up`,
+      userExperience: `Existing $${baseFee}/mo flat-plan user spikes AI usage mid-month → guardrail prevents a heavy margin loss and prompts a $${stdTopUp} top-up on Stripe Checkout.`,
+      modalTitle: "You've reached this month's included AI usage",
+      modalBody: `Add a $${stdTopUp} credit pack to keep running ${workNoun} immediately with zero interruption.`,
+      modalCta: (amt) => `Pay $${amt} for Continued Usage`,
+    },
+    {
+      id: "prepaid_topup",
+      title: "Prepaid Credits + Top-Up",
+      tag: "Pay before use",
+      topUpLabel: `$${stdTopUp} credit pack`,
+      userExperience: `User finishes their $${baseFee} prepaid credit balance mid-month → usage pauses and Stripe Checkout opens to buy the next $${stdTopUp} credit pack.`,
+      modalTitle: "Your prepaid AI credits are depleted",
+      modalBody: `Buy your next $${stdTopUp} prepaid credit pack via Stripe Checkout to continue ${workNoun} right where you left off.`,
+      modalCta: (amt) => `Buy $${amt} Credit Pack`,
+    },
+    {
+      id: "metered_runaway",
+      title: "Metered / Multi-Meter",
+      tag: "Runaway loop protection",
+      topUpLabel: "$50 security deposit",
+      userExperience:
+        "Abnormal Day-4 AI spike detected before Day-30 billing → guardrail requires an upfront $50 Credit Grant deposit to prevent Day-30 card-decline losses.",
+      modalTitle: "Unusual AI usage spike detected",
+      modalBody: `To keep your ${workNoun} running safely before Day-30 billing, add a $50 prepaid credit deposit to your account.`,
+      modalCta: (amt) => `Add $${amt} Credit Deposit`,
+    },
+    {
+      id: "hard_cap",
+      title: `Hard Cap ($${capBase} / $${capMax} Max)`,
+      tag: "Monthly bill ceiling",
+      topUpLabel: "$50 cap extension",
+      userExperience: `Heavy usage approaches the $${capMax} monthly ceiling → guardrail holds margin until the user explicitly approves a $50 cap extension pack.`,
+      modalTitle: "You've reached your monthly spend cap",
+      modalBody: `Approve a $50 cap extension pack via Stripe Checkout to continue running ${workNoun} this month.`,
+      modalCta: (amt) => `Pay $${amt} to Extend Cap`,
+    },
+  ];
+}
 
 export default function CircuitBreakerTab({
+  archetype,
   account,
   stripeConfigured,
   busy,
@@ -102,6 +111,13 @@ export default function CircuitBreakerTab({
   onChangeScenario,
   onPayTopUpLive,
 }: Props) {
+  const scenarios = buildGuardrailScenarios(archetype);
+  const buyerName =
+    archetype.id === "voice-ai"
+      ? "Maya Lin"
+      : archetype.id === "support-agent"
+        ? "Jordan Brooks"
+        : "Alex Chen";
   const tripped = account.state === "CIRCUIT_TRIPPED_ECONOMY";
   const [showEndUserModal, setShowEndUserModal] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
@@ -130,7 +146,7 @@ export default function CircuitBreakerTab({
   const topUpUsd = account.topUpAmountUsd ?? 20;
   const activeScenarioId = account.scenarioId ?? "grandfathered_flat";
   const activeScenario =
-    GUARDRAIL_SCENARIOS.find((s) => s.id === activeScenarioId) ?? GUARDRAIL_SCENARIOS[0];
+    scenarios.find((s) => s.id === activeScenarioId) ?? scenarios[0];
   const gaugePct = Math.max(0, Math.min(100, account.currentMarginPct));
   const floorMarkerPct = Math.max(0, Math.min(100, account.marginFloorPct));
   const endUserLabel = `${account.contactName ?? "Devon Brooks"} (${account.company})`;
@@ -174,7 +190,7 @@ export default function CircuitBreakerTab({
         </div>
 
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-          {GUARDRAIL_SCENARIOS.map((sc) => {
+          {scenarios.map((sc) => {
             const selected = sc.id === activeScenarioId;
             return (
               <button
@@ -265,7 +281,7 @@ export default function CircuitBreakerTab({
                 {endUserLabel}
               </h3>
               <div className="text-[12.5px] text-[#7A869A]">
-                {account.email} · Separate from Startup CFO buyer (Alex Chen) in Step 3
+                {account.email} · Separate from Startup CFO buyer ({buyerName} · {archetype.companyName}) in Step 3
               </div>
             </div>
             <span
@@ -365,14 +381,24 @@ export default function CircuitBreakerTab({
               <Zap className="h-4 w-4 text-[#635BFF]" />
               Log Normal Usage (+$1.24)
             </button>
-            <button
-              onClick={() => onAction("whale_spike")}
-              disabled={busy}
-              className="flex items-center justify-center gap-2 rounded-lg bg-[#DC2626] px-4 py-2.5 text-[13.5px] font-medium text-white shadow-xs transition hover:bg-[#B91C1C] disabled:opacity-50"
-            >
-              <Flame className="h-4 w-4" />
-              Trigger Heavy Usage Spike
-            </button>
+            <div className="group relative">
+              <button
+                onClick={() => onAction("whale_spike")}
+                disabled={busy}
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#DC2626] px-4 py-2.5 text-[13.5px] font-medium text-white shadow-xs transition hover:bg-[#B91C1C] disabled:opacity-50"
+              >
+                <Flame className="h-4 w-4" />
+                Trigger Heavy Usage Spike
+              </button>
+              <div className="pointer-events-none invisible absolute right-0 top-full z-30 mt-2 w-80 rounded-xl bg-[#0A2540] p-3.5 text-[12px] leading-relaxed text-slate-200 opacity-0 shadow-xl transition-all group-hover:visible group-hover:opacity-100">
+                <div className="font-semibold text-white">Live Stripe Guardrail Action:</div>
+                <ul className="mt-1.5 list-disc space-y-1 pl-4 text-slate-300">
+                  <li>Reads customer_id + ai_cost_usd (zero prompts or API keys)</li>
+                  <li>Flips {account.company} to Top-Up Required below {account.marginFloorPct}% floor</li>
+                  <li>Creates live ${topUpUsd} Stripe Checkout session &amp; opens user pop-up</li>
+                </ul>
+              </div>
+            </div>
           </div>
 
           {/* Auto-Generated End-User Stripe Checkout Top-Up */}
@@ -389,14 +415,24 @@ export default function CircuitBreakerTab({
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-2.5">
                 {stripeConfigured ? (
-                  <button
-                    onClick={onPayTopUpLive}
-                    disabled={busy}
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#635BFF] px-4 py-2.5 text-[13.5px] font-medium text-white shadow-xs hover:bg-[#5249F5]"
-                  >
-                    <CreditCard className="h-4 w-4" />
-                    Pay ${topUpUsd} Top-Up as {account.company} (Stripe Checkout)
-                  </button>
+                  <div className="group relative">
+                    <button
+                      onClick={onPayTopUpLive}
+                      disabled={busy}
+                      className="inline-flex items-center gap-2 rounded-lg bg-[#635BFF] px-4 py-2.5 text-[13.5px] font-medium text-white shadow-xs hover:bg-[#5249F5]"
+                    >
+                      <CreditCard className="h-4 w-4" />
+                      Pay ${topUpUsd} Top-Up as {account.company} (Stripe Checkout)
+                    </button>
+                    <div className="pointer-events-none invisible absolute left-0 top-full z-30 mt-2 w-80 rounded-xl bg-[#0A2540] p-3.5 text-[12px] leading-relaxed text-slate-200 opacity-0 shadow-xl transition-all group-hover:visible group-hover:opacity-100">
+                      <div className="font-semibold text-white">Live Stripe Checkout + Webhook:</div>
+                      <ul className="mt-1.5 list-disc space-y-1 pl-4 text-slate-300">
+                        <li>Charges end-user {endUserLabel} (${topUpUsd} · card 4242)</li>
+                        <li>Webhook creates a real ${topUpUsd} Stripe Credit Grant on their account</li>
+                        <li>Auto-restores Active access &amp; shows Verify in Stripe link</li>
+                      </ul>
+                    </div>
+                  </div>
                 ) : (
                   <button
                     onClick={() => onAction("simulate_topup_paid")}
@@ -492,7 +528,7 @@ export default function CircuitBreakerTab({
               <div className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#635BFF]" />
                 <span className="text-[12px] font-semibold text-[#0A2540]">
-                  End-User View · {account.company} inside AI App
+                  End-User View · {account.company} inside {archetype.companyName}
                 </span>
               </div>
               <button
@@ -562,7 +598,7 @@ export default function CircuitBreakerTab({
                     onClick={() => setShowEndUserModal(false)}
                     className="w-full rounded-xl border border-[#E2E8F0] bg-white px-4 py-2.5 text-[13px] font-medium text-[#596780] hover:bg-[#FAFBFD] hover:text-[#0A2540]"
                   >
-                    Continue on Standard Model (GPT-4o mini) instead
+                    Continue on Standard Model (GPT-5 mini) instead
                   </button>
                 ) : (
                   <button
@@ -596,7 +632,7 @@ export default function CircuitBreakerTab({
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-[#0E9F6E]" />
                 <span className="text-[12px] font-semibold text-[#065F46]">
-                  End-User View · {account.company} inside AI App
+                  End-User View · {account.company} inside {archetype.companyName}
                 </span>
               </div>
               <button
