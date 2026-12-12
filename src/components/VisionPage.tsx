@@ -1,7 +1,17 @@
 "use client";
 
 import React from "react";
-import { ArrowLeft, ArrowRight, CheckCircle2, ExternalLink } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Database,
+  ExternalLink,
+  Lock,
+  RefreshCw,
+  TrendingDown,
+  TrendingUp,
+} from "lucide-react";
 import DeltaLogo from "@/components/DeltaLogo";
 
 interface VisionPageProps {
@@ -24,9 +34,9 @@ const BUILDING_BLOCKS = [
   },
   {
     n: "3",
-    name: "When they pay",
-    q: "Before, after, or committed.",
-    opts: ["in advance", "after use", "committed upfront", "after the result"],
+    name: "When and how often they pay",
+    q: "Timing and billing period.",
+    opts: ["in advance", "after use", "committed upfront", "after the result", "weekly", "monthly", "annually"],
   },
   {
     n: "4",
@@ -38,7 +48,15 @@ const BUILDING_BLOCKS = [
     n: "5",
     name: "Add-ons",
     q: "Rules on top of any strategy.",
-    opts: ["free tier", "rollover", "expiry", "auto-recharge", "spend caps", "minimums"],
+    opts: [
+      "free tier",
+      "rollover",
+      "credits valid 30 / 90 days",
+      "auto-recharge",
+      "spend caps",
+      "minimums",
+      "annual prepay discount",
+    ],
   },
 ];
 
@@ -225,15 +243,53 @@ const ADDONS: { label: string; live?: boolean }[] = [
   { label: "Free tier or free credits" },
   { label: "Daily free credits" },
   { label: "Free trial" },
-  { label: "Annual discount" },
+  { label: "Pay annually, at a discount" },
+  { label: "Billed weekly or monthly" },
   { label: "Rollover" },
-  { label: "Credit expiry" },
+  { label: "Credits valid for 30 or 90 days" },
   { label: "Auto-recharge" },
   { label: "Spend caps and alerts", live: true },
   { label: "Minimum spend" },
   { label: "Startup discount" },
   { label: "Top-up premium", live: true },
   { label: "Capacity add-ons" },
+];
+
+const COST_DRIVERS: {
+  trend: "falling" | "new" | "rising";
+  title: string;
+  text: string;
+}[] = [
+  {
+    trend: "falling",
+    title: "Model and compute costs keep falling",
+    text: "The same work costs less every few months. Your margin on each customer moves even when your price doesn't.",
+  },
+  {
+    trend: "new",
+    title: "New models, new prices",
+    text: "Each new model has its own price per token, and customers switch to it. Cost per customer can change overnight.",
+  },
+  {
+    trend: "new",
+    title: "New cost inputs keep appearing",
+    text: "Tool calls, browsers, code sandboxes, voice minutes, image and video generation, storage. Many aren't tokens, and most pricing ignores them.",
+  },
+  {
+    trend: "rising",
+    title: "Agents do longer, multi-step work",
+    text: "One request can become dozens of model calls, so the gap between light and heavy users keeps widening.",
+  },
+  {
+    trend: "rising",
+    title: "Free startup credits run out",
+    text: "Many AI startups run on cloud and model credits at first. Real cost per customer only shows when the credits end.",
+  },
+  {
+    trend: "new",
+    title: "Your user base keeps changing",
+    text: "New heavy users, new features and new use cases change who costs what. Last quarter's customer mix is not this quarter's.",
+  },
 ];
 
 export default function VisionPage({ onBackToOverview, onStartDemo }: VisionPageProps) {
@@ -270,11 +326,15 @@ export default function VisionPage({ onBackToOverview, onStartDemo }: VisionPage
         </h1>
 
         <p className="mt-5 max-w-3xl text-[18px] leading-[1.6] text-[#CBD5E1]">
-          Today&apos;s live demo proves 4 core Stripe-native strategies end-to-end. Here is the full
-          platform vision: Delta reads a founder&apos;s Stripe data, works out which of the{" "}
-          <strong className="font-semibold text-white">19 AI pricing strategies</strong> they run,
-          recommends the one change that fits their customers, simulates it on every real customer,
-          and applies it in Stripe in one click.
+          Today&apos;s demo runs 4 of the{" "}
+          <strong className="font-semibold text-white">19 pricing strategies</strong> AI companies
+          use, end to end on Stripe. But in AI, the cost of serving each customer keeps moving: new
+          models, new cost inputs like tool calls and agent runs, falling compute prices, and a user
+          base that changes every month. Founders need to keep every customer&apos;s margin healthy
+          against their latest cost drivers, and price for it. Delta does that continuously: it
+          learns from the public pricing of every AI-native company and, with permission, from the
+          companies that use it. Then it tells each founder which price to run next, how much MRR it
+          adds, and sets it up in Stripe.
         </p>
 
         {/* 3 Stripe-Sourced Proof Stats */}
@@ -332,8 +392,10 @@ export default function VisionPage({ onBackToOverview, onStartDemo }: VisionPage
             Every AI price is five choices put together.
           </h2>
           <p className="mt-2.5 text-[16px] leading-[1.65] text-[#425466]">
-            Pick one answer to each question and you have a pricing strategy. The 19 strategies
-            below are the combinations AI companies actually use today.
+            Pick one answer to each question and you have a pricing strategy. Small tweaks on top
+            matter as much as the strategy itself: billing weekly or annually, credits that expire
+            after 30 or 90 days, a discount for paying upfront. Each one changes margin and cash
+            flow, and Delta tests them too.
           </p>
         </div>
 
@@ -371,12 +433,14 @@ export default function VisionPage({ onBackToOverview, onStartDemo }: VisionPage
               The map
             </p>
             <h2 className="mt-2 text-[30px] font-semibold leading-[1.18] tracking-[-0.02em] text-[#0A2540] sm:text-[34px]">
-              19 ways AI companies charge, in four families.
+              19 ways AI companies charge today, in four families.
             </h2>
             <p className="mt-2.5 text-[16px] leading-[1.65] text-[#425466]">
               Built from the public pricing pages of AI companies across app builders, voice,
               coding, support and infrastructure. Most companies run one main strategy and borrow
-              from a second.
+              from a second. This is today&apos;s map, not a fixed list: as cost drivers change, new
+              strategies appear, and they almost always fit into one of these four families. Delta
+              adds each one as it shows up in public pricing and in its customers&apos; data.
             </p>
           </div>
           <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-[#ECFDF5] px-3.5 py-2 text-[13px] font-medium text-[#065F46]">
@@ -444,7 +508,7 @@ export default function VisionPage({ onBackToOverview, onStartDemo }: VisionPage
           ))}
         </div>
 
-        {/* 12 Add-ons Bar */}
+        {/* 13 Add-ons Bar */}
         <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#E6EBF1] bg-[#FAFBFD] px-5 py-4">
           <span className="mr-2 text-[14px] font-semibold text-[#0A2540]">
             Add-ons on top of any strategy:
@@ -463,6 +527,146 @@ export default function VisionPage({ onBackToOverview, onStartDemo }: VisionPage
             </span>
           ))}
         </div>
+      </section>
+
+      {/* Why It Never Stops — Cost Drivers */}
+      <section className="space-y-6">
+        <div className="max-w-3xl">
+          <p className="font-mono text-[13px] font-semibold uppercase tracking-[0.06em] text-[#635BFF]">
+            Why it never stops
+          </p>
+          <h2 className="mt-2 text-[30px] font-semibold leading-[1.18] tracking-[-0.02em] text-[#0A2540] sm:text-[34px]">
+            Your cost drivers never sit still.
+          </h2>
+          <p className="mt-2.5 text-[16px] leading-[1.65] text-[#425466]">
+            In SaaS, serving one more customer cost almost nothing, so a price could last years. In
+            AI, every customer has a real cost, and what drives it keeps changing: which models they
+            use, which tools agents call, how long tasks run, and who your heaviest users are.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {COST_DRIVERS.map((driver) => (
+            <div
+              key={driver.title}
+              className="flex flex-col gap-2.5 rounded-xl border border-[#E6EBF1] bg-white p-5"
+            >
+              <div className="flex items-center gap-2.5">
+                <span
+                  className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+                    driver.trend === "falling"
+                      ? "bg-[#ECFDF5] text-[#0E9F6E]"
+                      : driver.trend === "rising"
+                      ? "bg-[#FEF2F2] text-[#DC2626]"
+                      : "bg-[#EEF2FF] text-[#635BFF]"
+                  }`}
+                >
+                  {driver.trend === "falling" ? (
+                    <TrendingDown className="h-4 w-4" />
+                  ) : driver.trend === "rising" ? (
+                    <TrendingUp className="h-4 w-4" />
+                  ) : (
+                    <RefreshCw className="h-4 w-4" />
+                  )}
+                </span>
+                <h3 className="text-[16px] font-semibold leading-snug text-[#0A2540]">
+                  {driver.title}
+                </h3>
+              </div>
+              <p className="text-[14px] leading-relaxed text-[#425466]">{driver.text}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="flex items-start gap-3 rounded-xl border border-[#E6EBF1] bg-[#FAFBFD] px-5 py-4">
+          <RefreshCw className="mt-0.5 h-4 w-4 shrink-0 text-[#635BFF]" />
+          <p className="text-[15px] leading-[1.6] text-[#425466]">
+            So the job is continuous: keep every customer&apos;s margin healthy against your latest
+            cost drivers and your current user base, and adjust pricing when they shift. Delta runs
+            that check every month and tells the founder when to change and what to change to.
+          </p>
+        </div>
+      </section>
+
+      {/* The Intelligence and the Moat */}
+      <section className="space-y-6">
+        <div className="max-w-3xl">
+          <p className="font-mono text-[13px] font-semibold uppercase tracking-[0.06em] text-[#635BFF]">
+            The intelligence and the moat
+          </p>
+          <h2 className="mt-2 text-[30px] font-semibold leading-[1.18] tracking-[-0.02em] text-[#0A2540] sm:text-[34px]">
+            An AI-native pricing brain that gets smarter with every company.
+          </h2>
+          <p className="mt-2.5 text-[16px] leading-[1.65] text-[#425466]">
+            Today Delta recommends from rules and simulations. Over time it learns what actually
+            works, from two kinds of data.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[1fr_36px_1fr_36px_1fr]">
+          {/* Card 1: Public pricing data */}
+          <div className="flex flex-col gap-3 rounded-xl border border-[#E6EBF1] bg-white p-6">
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF2FF] text-[#635BFF]">
+                <Database className="h-4 w-4" />
+              </span>
+              <div className="text-[15px] font-semibold text-[#0A2540]">
+                1 · Public pricing data
+              </div>
+            </div>
+            <p className="text-[14px] leading-relaxed text-[#425466]">
+              The public pricing pages, plans and model price lists of every AI-native company, kept
+              up to date. Anyone can collect this. It&apos;s where Delta starts.
+            </p>
+          </div>
+
+          {/* Arrow 1 */}
+          <div className="hidden items-center justify-center lg:flex">
+            <ArrowRight className="h-5 w-5 text-[#635BFF]" />
+          </div>
+
+          {/* Card 2: Private pricing data: the moat */}
+          <div className="flex flex-col gap-3 rounded-xl bg-[#0A2540] p-6 text-white">
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-[#5FD3AE]">
+                <Lock className="h-4 w-4" />
+              </span>
+              <div className="text-[15px] font-semibold text-[#5FD3AE]">
+                2 · Private pricing data: the moat
+              </div>
+            </div>
+            <p className="text-[14px] leading-relaxed text-[#CBD5E1]">
+              Companies that connect Stripe to Delta add what they charge, what it costs them, and
+              what happened after each price change. No one else has this. It is shared only as
+              anonymised patterns, never company by company.
+            </p>
+          </div>
+
+          {/* Arrow 2 */}
+          <div className="hidden items-center justify-center lg:flex">
+            <ArrowRight className="h-5 w-5 text-[#635BFF]" />
+          </div>
+
+          {/* Card 3: Better recommendations */}
+          <div className="flex flex-col gap-3 rounded-xl border border-emerald-200 bg-[#ECFDF5] p-6">
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-[#0E9F6E]">
+                <RefreshCw className="h-4 w-4" />
+              </span>
+              <div className="text-[15px] font-semibold text-[#065F46]">
+                3 · Better recommendations
+              </div>
+            </div>
+            <p className="text-[14px] leading-relaxed text-[#065F46]">
+              Every change a founder makes, and its real result in Stripe, sharpens the next
+              recommendation for every company of that type.
+            </p>
+          </div>
+        </div>
+
+        <p className="text-center text-[15px] font-semibold tracking-[-0.01em] text-[#0A2540]">
+          More companies → better data → better recommendations → more companies.
+        </p>
       </section>
 
       {/* How Delta Works — In -> Delta -> Out */}
@@ -499,10 +703,13 @@ export default function VisionPage({ onBackToOverview, onStartDemo }: VisionPage
               </p>
             </div>
             <div className="rounded-xl border border-[#E6EBF1] bg-white p-4">
-              <div className="text-[15px] font-semibold text-[#0A2540]">Five founder questions</div>
+              <div className="text-[15px] font-semibold text-[#0A2540]">
+                AI insight + a few founder answers
+              </div>
               <p className="mt-1 text-[14px] leading-relaxed text-[#425466]">
-                Written for their strategy: what Stripe can&apos;t see, like the goal, what happens
-                when credits run out, or who signs renewals.
+                Delta&apos;s AI answers most questions itself from public pricing data and patterns
+                across its customers. The founder adds only what data can&apos;t show: their goal,
+                how much price change their customers will accept, and what matters most to them.
               </p>
             </div>
           </div>
@@ -523,7 +730,7 @@ export default function VisionPage({ onBackToOverview, onStartDemo }: VisionPage
                   1 · Tag the strategy
                 </div>
                 <p className="mt-1 text-[14px] leading-relaxed text-[#CBD5E1]">
-                  Which of the 19 they run, read from how Stripe bills.
+                  Which strategy they run today, read from how Stripe bills.
                 </p>
               </div>
               <div>
@@ -588,17 +795,18 @@ export default function VisionPage({ onBackToOverview, onStartDemo }: VisionPage
         </div>
       </section>
 
-      {/* Worked Example — Voice AI (Retell AI) */}
+      {/* Worked Example — Voice AI (Live Demo Sample) */}
       <section className="space-y-5">
         <div>
           <p className="font-mono text-[13px] font-semibold uppercase tracking-[0.06em] text-[#635BFF]">
             Worked example
           </p>
           <h2 className="mt-2 text-[30px] font-semibold leading-[1.18] tracking-[-0.02em] text-[#0A2540] sm:text-[34px]">
-            A voice AI company billed per call minute.
+            A voice AI company on a flat $99 plan.
           </h2>
           <p className="mt-1.5 text-[15px] text-[#596780]">
-            Retell AI&apos;s public per-minute prices, run on 47 simulated customers.
+            Delta&apos;s sample voice AI company from the live demo: 18 customers on Stripe. Sample
+            data, run through the same engine as the demo.
           </p>
         </div>
 
@@ -608,8 +816,8 @@ export default function VisionPage({ onBackToOverview, onStartDemo }: VisionPage
               Stripe shows
             </div>
             <p className="mt-2.5 text-[16px] leading-[1.58] text-[#0A2540]">
-              28 of 47 customers&apos; monthly bills swing by more than 50%. 4 usage invoices
-              failed after the calls had already happened.
+              Flat $99 a month, unlimited minutes. MRR is $1,782 at a 37.6% margin, and 4 of the 18
+              customers cost more than they pay.
             </p>
           </div>
 
@@ -618,21 +826,21 @@ export default function VisionPage({ onBackToOverview, onStartDemo }: VisionPage
               Delta recommends
             </div>
             <p className="mt-2.5 text-[16px] leading-[1.58] text-[#0A2540]">
-              Keep the per-minute prices. Add a prepaid minute balance with auto-recharge for the
-              28 customers whose bills swing.
+              Prepaid credits with metered voice minutes, and a separate meter for premium voice
+              models. Light users keep a familiar base price.
             </p>
           </div>
 
           <div className="rounded-xl border border-emerald-200 bg-[#ECFDF5] p-6">
             <div className="text-[13px] font-semibold uppercase tracking-[0.04em] text-[#065F46]">
-              Simulated result
+              Projected MRR
             </div>
             <div className="mt-2 text-[30px] font-semibold tracking-tight text-[#0E9F6E]">
-              $33,865 upfront
+              +$2,187 / month
             </div>
             <p className="mt-1.5 text-[15px] leading-[1.5] text-[#065F46]">
-              collected before calls happen, with the same prices and{" "}
-              <strong className="font-semibold">$291</strong> of failed payments avoided.
+              MRR from $1,782 to $3,969, margin from 37.6% to 72%, and no customer losing money.
+              Shown before anything changes in Stripe.
             </p>
           </div>
         </div>
@@ -657,6 +865,10 @@ export default function VisionPage({ onBackToOverview, onStartDemo }: VisionPage
             <strong className="font-medium text-[#0A2540]">$0.04 → $0.01</strong> at scale —
             unlocks unlimited Stripe Pricing Test Runs, full rollout reports, 1-click Stripe setup,
             live drift tracking, and 24/7 Automatic Spend Guardrails (cancel anytime).
+          </p>
+          <p className="mt-3 text-[16px] leading-[1.65] text-[#425466]">
+            <strong className="font-medium text-[#0A2540]">Later, as adoption grows:</strong> a
+            share of the margin Delta recovers. Delta earns when the founder earns.
           </p>
         </div>
 
@@ -685,10 +897,10 @@ export default function VisionPage({ onBackToOverview, onStartDemo }: VisionPage
           From one recommendation to a pricing co-pilot that runs all year.
         </h2>
         <p className="mt-4 max-w-4xl text-[17px] leading-[1.65] text-[#CBD5E1]">
-          Delta watches every model price change and every customer&apos;s margin, and proposes the
-          next change before the founder has to ask. Each founder who applies a change adds to a
-          picture no single company has: what actually works for AI pricing, by strategy and by
-          customer type.
+          Delta becomes the AI-native pricing brain for AI companies. It knows the public pricing of
+          every AI company, learns from the private data of every company that uses it, and tells
+          each founder what to change next as their cost drivers and customers change. The 19
+          strategies are where it starts, not where it stops.
         </p>
 
         <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -752,7 +964,7 @@ export default function VisionPage({ onBackToOverview, onStartDemo }: VisionPage
         </div>
         <div className="pt-1 text-[#7A869A]">
           Company examples are from public pricing pages, checked 8–9 Dec 2026. The worked example
-          uses simulated customers on public prices, not real customer data.
+          uses Delta&apos;s sample voice AI company from the live demo, not real customer data.
         </div>
       </footer>
     </div>
