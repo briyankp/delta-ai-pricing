@@ -92,43 +92,67 @@ const DEMO_MAP_ROWS = [
 const FAQ_ITEMS = [
   {
     q: "Do AI-native founders actually have this problem — and will they pay for it?",
-    a: "Yes. Bessemer Venture Partners and ICONIQ benchmarks show AI-native SaaS gross margins average 45%–52% (vs. 75%–85% in traditional SaaS) because heavy power users burn 5–10× their flat monthly subscription in LLM token costs. In 2025–2026, Cursor (flat-to-usage pricing backlash), Replit, and Bolt.new all faced painful pricing migrations — and hypergrowth AI app builders like Emergent ($100M ARR in 8 months — highlighted on Stripe's Make it Count Slide 09) face the exact same per-customer margin challenge at scale.",
+    a: "Yes. Bessemer Venture Partners and ICONIQ benchmarks show AI-native gross margins average 45%–52% (vs. 75%–85% in traditional SaaS) because heavy users burn 5–10× their flat subscription in model costs. Cursor, Replit, and Bolt.new all suffered public backlash when forced off flat unlimited plans; Stripe's own AI Pricing Guide shows 56% of AI leaders already moved to hybrid pricing; and Stripe's hackathon FAQ #19 literally asks how to stop one heavy user from losing you money.",
+  },
+  {
+    q: "Why can't a founder or CFO just do this margin analysis in Excel or Google Sheets?",
+    a: "Spreadsheets break in three places: (1) Stale data — AI usage and model mixes shift weekly, and nobody manually exports Stripe + OpenRouter CSVs every Friday. (2) No Stripe verification — Excel can multiply units × rate, but cannot catch broken graduated tiers, misconfigured Credit Grants, or invoice rounding bugs inside Stripe before Day 30. (3) Zero runtime action — Excel won't pause a runaway user at 3 AM on Sunday and trigger a $20/$50 Stripe Checkout top-up.",
+  },
+  {
+    q: "LLM token prices drop 70–80% every year — won't this problem disappear on its own?",
+    a: "The exact opposite happens (Jevons Paradox). As base token prices fall, AI startups ship longer multi-step agent loops, flagship reasoning models (GPT-5 Pro), realtime voice, tool calls, and sandboxes that consume 20–100× more units per task — creating a 10–45× cost gap between standard and flagship models. Every time OpenAI, Anthropic, or Google shifts prices, a startup's existing pricing page goes stale overnight, creating recurring demand for Delta.",
+  },
+  {
+    q: "Why doesn't Stripe Billing, Metronome, Orb, Lago, or Autumn already solve this?",
+    a: "Stripe Billing, Metronome, Orb, Lago, and Autumn are billing execution and infrastructure layers — they meter and bill whatever pricing structure you have already decided, after usage happens. Delta is forward-looking and sits one step before Autumn and billing infrastructure: we continually monitor external AI cost drivers and per-customer margins (which Stripe FAQ #12 notes Stripe doesn't see), recommend the best pricing strategy before you build, verify real future Stripe invoices via Test Clocks, and guard margins live. Best of all, Stripe wins whenever Delta wins because every Delta recommendation moves startups off flat plans onto higher-value Stripe Billing Meters, Credit Grants, and Checkout.",
+  },
+  {
+    q: "Who is the exact economic buyer inside the company — Founder, CFO, PM, or CTO?",
+    a: "At Seed (0–500 customers): the CEO / Co-Founder owns pricing and personally feels the Stripe vs. OpenAI bill shock every month. At Series A–B (500–50K+ customers): the Head of Finance / CFO (or Head of Growth) champions Delta because board decks demand 65%+ gross margins — while the CTO loves that Delta requires zero billing engineering sprints and never touches prompts or API keys.",
+  },
+  {
+    q: "Why 'Seed to Series B AI-native companies' globally — isn't Seed too small and Series B too slow?",
+    a: "Seed–Series A is our zero-friction land wedge: these teams launch on copied flat $20/mo plans with no pricing team and swipe a card immediately at $20–$200/mo. Series B is our automatic expansion: AI winners scale fast (e.g., Emergent hit $100M ARR in 8 months). Because Delta meters per active customer on Stripe, we land small at Seed and automatically expand to $2K–$12K/mo as winners hit 50K–1M users — zero enterprise RFP needed on Day 1.",
+  },
+  {
+    q: "How big is the market opportunity? (Bottom-up math)",
+    a: "Wedge #1 — Pure-play AI startups ($36M ARR initial SAM): There are 25,000+ funded AI-native companies globally (growing 40%+ YoY), with 78% of the Forbes AI 50 already on Stripe. Under Delta's active-customer tiers, a Seed startup (200–1K users) pays $20–$100/mo ($240–$1,200/yr), a Series A startup (5K–10K users) pays $260–$460/mo ($3.1K–$5.5K/yr), and a Series B winner (50K–250K users) pays $2,060–$4,060/mo ($24.7K–$48.7K/yr) — averaging ~$600/mo ($7.2K blended ACV). Just 5,000 AI startups × $7.2K/yr = $36M ARR initial wedge. How it scales into a $500M+ category: (1) Every SaaS company is evolving into an AI company — 100,000+ SaaS businesses globally are bolting on AI agents and features and hitting the exact same variable-cost margin problem on Stripe. (2) Enterprise ACV jumps 5–10× ($50K–$250K/yr) as larger companies adopt multi-model cost connectors and an optional share of recovered margin where Delta earns directly when the founder earns. (3) Category ownership — anonymised cross-company pricing, margin, and churn data positions Delta as the pricing intelligence layer across the AI economy.",
+  },
+  {
+    q: "Why keep Margin X-Ray and the 4-strategy Simulator free instead of charging upfront?",
+    a: "No founder enters a credit card before knowing if they have a margin leak. Giving the Margin X-Ray and strategy simulator for free (just like Stripe Tax's free threshold monitoring) delivers a 60-second 'Aha!' moment exposing exact power-user losses — making the $20/mo upgrade to unlock real Stripe Test Clock verification, full rollout CSV, 1-click Stripe provisioning, and 24/7 Automatic Spend Guardrails a clear no-brainer.",
+  },
+  {
+    q: "Isn't $0.10/active customer ($20/mo min) too cheap for a pricing tool that saves thousands?",
+    a: "It is deliberately frictionless at Seed and automatically lucrative at scale — the classic Stripe PLG playbook. Up to 200 users, $20/mo is an instant card swipe with zero sales cycle. Because Delta is metered natively on Stripe graduated tiers ($0.10 first 1K → $0.04 next 49K → $0.01 for 50K–1M+ active users), a startup growing to 50K active users automatically pays $2,060/mo ($24.7K/yr), and at 1M users pays $11,560/mo ($138K/yr) — driving 130%+ Net Dollar Retention without renegotiating a contract.",
   },
   {
     q: "Why would a founder subscribe monthly instead of paying once for a single pricing audit?",
-    a: "Because AI pricing is never set-and-forget. Delta delivers value on three continuous cycles — and includes Automatic Spend Guardrails inside the same plan (cancel anytime, no annual lock-in): (1) Every day: 24/7 Automatic Spend Guardrails catch sudden token spikes mid-month and trigger instant $20 or $50 Stripe Checkout top-ups, paying for Delta the first time it stops a runaway account. (2) Every month: Live Margin X-Ray tracks actual Stripe invoices vs. simulated margins and flags grandfathered accounts ready for renewal migration. (3) Every quarter: OpenAI, Anthropic, and Google change model prices or the startup ships heavier AI features (like background agents), so founders re-run unlimited Stripe Pricing Test Runs and deploy updated plans in 1 click whenever costs shift.",
+    a: "Because AI pricing is never set-and-forget. Delta delivers value on three continuous cycles — all inside one cancel-anytime plan: (1) Every day: 24/7 Automatic Spend Guardrails catch sudden usage spikes mid-month and trigger instant $20/$50 Stripe Checkout top-ups, paying for Delta the first time it stops a runaway account. (2) Every month: Live Margin X-Ray tracks real Stripe invoices vs. predictions and flags grandfathered accounts ready for renewal migration. (3) Every quarter: Model providers drop new models or shift token rates and startups ship heavier features, so founders re-run unlimited Stripe Pricing Test Runs and publish updates in 1 click.",
   },
   {
-    q: "What unlocks when a founder activates Delta ($0.10/active customer/mo, $20/mo min)?",
-    a: "Diagnosing margins and simulating strategies are completely free. Activating Delta unlocks four things spreadsheets cannot deliver: (1) real Stripe Test-Clock invoice verification proving exact graduated-tier, rounding, and Credit Grant math before launch, (2) the full account-by-account rollout & grandfathering CSV, (3) 1-click live Stripe provisioning (Products, Meters, Prices, Credit Grants) saving 1–2 engineering weeks, and (4) 24/7 Automatic Spend Guardrails protecting production margins every day.",
+    q: "Why charge per active customer today instead of a % of recovered margin?",
+    a: "Starting with per-active-customer metering on Stripe avoids endless early CFO attribution disputes ('Did margin rise because of Delta or because we optimized our prompt?'). It is 100% transparent, auditable on every invoice, predictable for finance teams, and scales linearly with customer growth. Later, as adoption matures and Delta holds verified before/after Stripe invoice baselines, we can add an optional enterprise margin-share tier where Delta earns directly when the founder earns.",
+  },
+  {
+    q: "What is Delta's long-term defensible moat?",
+    a: "Cross-company AI pricing and margin intelligence. Public pricing pages are where Delta starts, and anyone can scrape them. The moat is private outcome data: companies connecting Stripe to Delta contribute anonymised patterns of what they charged, what it cost them, and what happened to gross margin and churn after each pricing change across all 19 AI pricing strategies. No single startup or passive billing tool has that dataset — creating a compounding flywheel: more companies → better data → better recommendations → more companies.",
   },
   {
     q: "Why does the Stripe Pricing Test Run verify 3 user profiles instead of all customers?",
-    a: "Stripe's Test Clocks API has a hard limit of 3 customers per Test Clock. Instead of picking randomly, Delta deterministically sorts your cohort by AI cost and selects the 3 statistical boundary profiles — 15th percentile (Light), 50th percentile (Median), and #1 heaviest account (p99) — to verify Base + Credit Grants, Tier 1 exhaustion, and Tier 2 volume discounts inside Stripe's own billing engine in one clock advance. Once Stripe proves the billing math on real future invoices, Delta projects that verified pricing across every account in your Rollout Report so you know who sees zero bill change vs. who stays grandfathered until renewal.",
+    a: "Stripe's Test Clocks API enforces a hard limit of 3 customers per Test Clock. Instead of picking randomly, Delta sorts your cohort by AI cost and selects the 3 boundary percentiles — 15th percentile (Light), 50th percentile (Median), and #1 heaviest account (p99) — to prove Base + Credit Grants, Tier 1 exhaustion, and Tier 2 volume discounts inside Stripe's own billing engine in one clock advance. Once Stripe proves the math on real future invoices, Delta projects that verified pricing across every account in your Rollout Report.",
   },
   {
-    q: "Won't changing pricing overnight cause backlash from existing customers?",
-    a: "Delta never silently changes existing subscribers' bills. Your current accounts serve as your real-world usage benchmark. Publishing launches the verified Stripe plan for new signups immediately, while existing customers stay grandfathered until the founder approves renewal migration — backed by the exported Rollout CSV showing exactly which customers see zero bill change vs. which heavy accounts need advance notice.",
+    q: "Won't switching from flat pricing to metered cause customer backlash and churn?",
+    a: "Yes — if done recklessly overnight. Delta builds three rollout safeguards in by default: (1) Grandfathering by default — publishing launches the new Stripe plan only for new signups while existing subscribers keep their old price until you approve renewal migration. (2) Account-by-Account Rollout CSV — shows exactly who sees zero bill change (e.g., light users staying at $20) vs. which heavy accounts need advance renewal notice. (3) Multi-Meter fairness — charges costly models separately so light users stay affordable instead of subsidizing heavy users.",
   },
   {
     q: "Do startups need to share user prompts, code, or LLM API keys with Delta?",
-    a: "Never. Delta only needs two lightweight fields per account: customer_id and ai_cost_usd (from OpenRouter, Helicone, or Langfuse CSV exports or simple server cost logs). Zero prompts, zero user PII, and zero API keys ever leave the startup's environment.",
+    a: "Never — Delta uses a zero-prompt, zero-key architecture. We never sit in your LLM inference path and never ask for prompts, customer code, or OpenAI/Anthropic keys. We only need two lightweight fields per account: customer_id and ai_cost_usd — uploaded via CSV from OpenRouter, Helicone, or Langfuse today, or synced via read-only cost APIs in production.",
   },
   {
-    q: "Who controls the end-user experience when the Automatic Spend Guardrail triggers?",
-    a: "The startup founder does. When live account margin drops below the CFO's floor, Delta deterministically sets the account status to Top-Up Required and generates an instant Stripe Checkout link ($20 or $50). By default the startup pauses heavy requests and prompts the top-up (or optionally switches to a standard-model fallback). The moment payment succeeds, Stripe's webhook issues a real Credit Grant on that customer's account and restores Active status automatically.",
-  },
-  {
-    q: "What are the two hard rules enforced in deterministic code?",
-    a: "Rule 1 — Pre-Launch Margin Threshold (HTTP 403): Delta always runs the live Stripe Test Clock so the founder sees real invoices, then deterministically blocks accidentally publishing a plan live to Stripe if any profile falls below the CFO's own margin floor — until pricing is adjusted or the CFO intentionally lowers the floor. Rule 2 — Automatic Spend Guardrail: in production, any account dipping below the floor is automatically flipped to Top-Up Required with an in-app payment prompt ($20 or $50 Stripe Checkout) until verified payment + Credit Grant restores margin above floor.",
-  },
-  {
-    q: "How does Delta price itself and scale with customers?",
-    a: "Free to diagnose and simulate. One all-inclusive usage-based subscription metered monthly on Stripe by active customer count: $0.10/active customer/month ($20/mo minimum up to 200 customers), automatically graduating down to $0.04/user (1K–50K) and $0.01/user (50K–1M+ active accounts). Includes unlimited Stripe Pricing Test Runs, full rollout CSV, 1-click Stripe deployment, live Margin X-Ray drift tracking, and 24/7 Automatic Spend Guardrails — cancel anytime.",
-  },
-  {
-    q: "Why doesn't Stripe Billing (or Metronome) already solve this out of the box?",
-    a: "Stripe Billing and Billing Meters execute whatever pricing rules you configure — they don't know your per-customer LLM token COGS and only bill after usage has already happened. Delta is forward-looking: it shows you beforehand how new pricing will actually invoice inside Stripe before you launch, and closes what Metronome CEO Scott Woody calls the 'enforcement gap' between passive billing dashboards and real-time margin protection — sitting on top of Stripe and driving more Stripe Meters, Tiered Prices, Credit Grants, and Checkout adoption.",
+    q: "Who controls the end-user UX — and what hard guardrails does Delta enforce?",
+    a: "The founder owns 100% of end-user UX, backed by two backend-enforced guardrails: (1) Pre-Launch Margin Guard — Delta always runs the live Stripe Test Clock so you see real invoices, and blocks accidentally publishing a plan live if any profile loses money below your margin floor (until you adjust rates or intentionally lower your floor). (2) Automatic Spend Guardrail — when a live account dips below floor mid-month, Delta flags it as Top-Up Required and provides a live $20/$50 Stripe Checkout link; the founder chooses Pause & Prompt Top-Up (default) or Economy Model Fallback, and Stripe's webhook automatically issues a real Credit Grant to restore access the instant payment succeeds.",
   },
 ];
 
@@ -577,7 +601,7 @@ export default function OverviewPage({
                 >
                   <dt className="text-[16px] font-semibold leading-snug text-[#0A2540] sm:col-span-4">
                     <span className="mr-2 font-mono text-[14px] text-[#635BFF]">
-                      0{idx + 1}
+                      {String(idx + 1).padStart(2, "0")}
                     </span>
                     {item.q}
                   </dt>
