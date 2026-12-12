@@ -108,11 +108,11 @@ const FAQ_ITEMS = [
   },
   {
     q: "Who is the exact economic buyer inside the company — Founder, CFO, PM, or CTO?",
-    a: "At Seed (0–500 customers): the CEO / Co-Founder owns pricing and personally feels the Stripe vs. OpenAI bill shock every month. At Series A–B (500–50K+ customers): the Head of Finance / CFO (or Head of Growth) champions Delta because board decks demand 65%+ gross margins — while the CTO loves that Delta requires zero billing engineering sprints and never touches prompts or API keys.",
+    a: "We start with Seed & early-stage founders of AI app builders / vibe-coding apps (0–500 customers): the CEO / Co-Founder owns pricing directly and personally feels the Stripe vs. OpenAI bill shock every month. As those same customers scale into Series A–B (500–50K+ users), the Head of Finance / CFO champions Delta for 65%+ board-ready gross margins — while the CTO loves zero billing engineering sprints and zero prompt/API-key exposure.",
   },
   {
-    q: "Why 'Seed to Series B AI-native companies' globally — isn't Seed too small and Series B too slow?",
-    a: "Seed–Series A is our zero-friction land wedge: these teams launch on copied flat $20/mo plans with no pricing team and swipe a card immediately at $20–$200/mo. Series B is our automatic expansion: AI winners scale fast (e.g., Emergent hit $100M ARR in 8 months). Because Delta meters per active customer on Stripe, we land small at Seed and automatically expand to $2K–$12K/mo as winners hit 50K–1M users — zero enterprise RFP needed on Day 1.",
+    q: "Why start with Seed & early-stage vibe-coding / AI app builders first — and how do you expand?",
+    a: "Focus wins early: AI app builders and coding agents have the sharpest model-cost spread (10–45× gap between quick edits and heavy agent builds), launch on copied flat $20/mo plans with no pricing team, and swipe a card immediately at $20/mo on Stripe. From this wedge we expand vertically into Voice AI (e.g., Retell) and outcome-based AI (e.g., Intercom Fin), and expand naturally into Series A & B as our early customers grow from 200 to 50K–1M active users — with zero enterprise RFP needed on Day 1.",
   },
   {
     q: "How big is the market opportunity? (Bottom-up math)",
@@ -254,11 +254,14 @@ export default function OverviewPage({
                 <dt className="text-[16px] font-semibold text-[#0A2540] sm:col-span-2">Customer</dt>
                 <dd className="text-[16px] leading-[1.65] text-[#425466] sm:col-span-10">
                   <strong className="font-medium text-[#0A2540]">
-                    Seed to Series B AI-native companies
+                    Starting wedge: Seed &amp; early-stage AI app-builder / vibe-coding founders
                   </strong>{" "}
-                  globally (US, UK, EU, Singapore) — including AI app builders (e.g., Emergent,
-                  Lovable), voice AI platforms (e.g., Retell), and outcome-based AI companies
-                  (e.g., Intercom Fin).
+                  globally (e.g., Emergent, Lovable, Bolt archetype) — expanding next into{" "}
+                  <strong className="font-medium text-[#0A2540]">Voice AI</strong> (e.g., Retell)
+                  and <strong className="font-medium text-[#0A2540]">outcome-based AI</strong>{" "}
+                  (e.g., Intercom Fin), and growing naturally with them into{" "}
+                  <strong className="font-medium text-[#0A2540]">Series A &amp; B</strong> as their
+                  customer bases scale.
                 </dd>
               </div>
 
